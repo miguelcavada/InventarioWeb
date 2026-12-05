@@ -194,9 +194,19 @@
             </div>
             <div class="card-body">
                 <p class="text-muted mb-3">Consulte los productos con fecha de caducidad próxima o ya vencidos en cada almacén o punto de venta.</p>
-                <a class="btn btn-danger" href="vencimientos">
-                    <i class="bi bi-calendar-x"></i> Ver vencimientos
-                </a>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-danger" href="vencimientos">
+                        <i class="bi bi-calendar-x"></i> Ver vencimientos
+                    </a>
+                    <button class="btn btn-success" disabled="@descargando"
+                            @onclick='() => DescargarAsync("api/reportes/vencimientos/excel", "Vencimientos.xlsx")'>
+                        <i class="bi bi-file-earmark-excel"></i> Excel
+                    </button>
+                    <button class="btn btn-danger" disabled="@descargando"
+                            @onclick='() => DescargarAsync("api/reportes/vencimientos/pdf", "Vencimientos.pdf")'>
+                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </button>
+                </div>
             </div>
         </div>
     </div>

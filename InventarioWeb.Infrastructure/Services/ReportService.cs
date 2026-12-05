@@ -1,5 +1,6 @@
 ﻿using ClosedXML.Excel;
 using DocumentFormat.OpenXml.Spreadsheet;
+using InventarioWeb.Core.DTOs;
 using InventarioWeb.Core.Entities;
 using InventarioWeb.Core.Interfaces;
 using QuestPDF.Fluent;
@@ -34,6 +35,8 @@ public interface IReportService
     Task<byte[]> GenerarPdfInventarioAlmacenAsync(int almacenId);
     Task<byte[]> GenerarExcelInventarioDiarioAsync(int almacenId, DateTime fecha);
     Task<byte[]> GenerarPdfInventarioDiarioAsync(int almacenId, DateTime fecha);
+    byte[] GenerarExcelVencimientos(IEnumerable<ProductoVencimientoDto> vencimientos, int dias, string almacenNombre);
+    byte[] GenerarPdfVencimientos(IEnumerable<ProductoVencimientoDto> vencimientos, int dias, string almacenNombre);
 }
 
 public class ReportService : IReportService
@@ -1230,6 +1233,282 @@ public class ReportService : IReportService
                         x.CurrentPageNumber();
                         x.Span(" de ");
                         x.TotalPages();
+                    });
+            });
+        }).GeneratePdf();
+    }
+
+    // ============================================================
+    // REPORTE DE PRÓXIMOS A VENCER
+    // ============================================================
+
+    public byte[] GenerarExcelVencimientos(IEnumerable<ProductoVencimientoDto> vencimientos, int dias, string almacenNombre)
+    {
+        return GenerarExcelVencimientos(vencimientos.ToList(), dias, almacenNombre);
+    }
+
+    public byte[] GenerarPdfVencimientos(IEnumerable<ProductoVencimientoDto> vencimientos, int dias, string almacenNombre)
+    {
+        return GenerarPdfVencimientos(vencimientos.ToList(), dias, almacenNombre);
+    }
+
+    private static byte[] GenerarExcelVencimientos(
+        List<ProductoVencimientoDto> vencimientos,
+        int dias,
+        string almacenNombre)
+    {
+        using var workbook = new XLWorkbook();
+        var worksheet = workbook.Worksheets.Add("Próximos a Vencer");
+
+        worksheet.Cell(1, 1).Value = "REPORTE DE PRODUCTOS PRÓXIMOS A VENCER";
+        var titleRange = worksheet.Range(1, 1, 1, 10);
+        titleRange.Merge();
+        titleRange.Style.Font.Bold = true;
+        titleRange.Style.Font.FontSize = 14;
+        titleRange.Style.Fill.BackgroundColor = XLColor.FromArgb(26, 26, 46);
+        titleRange.Style.Font.FontColor = XLColor.White;
+        titleRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        titleRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+        worksheet.Row(1).Height = 30;
+
+        worksheet.Cell(2, 1).Value = "Fecha de reporte:";
+        worksheet.Cell(2, 2).Value = DateTime.Now.ToString("dd/MM/yyyy HH:mm");
+        worksheet.Cell(2, 4).Value = "Filtro:";
+        worksheet.Cell(2, 5).Value = almacenNombre;
+        worksheet.Cell(2, 7).Value = "Rango:";
+        worksheet.Cell(2, 8).Value = $"Vencen en {dias} días o ya vencidos";
+
+        var headers = new[]
+        {
+            "CÓDIGO", "PRODUCTO", "CATEGORÍA", "ALMACÉN", "TIPO",
+            "STOCK", "CADUCIDAD", "DÍAS RESTANTES", "ESTADO", "VALOR INVENTARIO"
+        };
+
+        for (int i = 0; i < headers.Length; i++)
+            worksheet.Cell(4, i + 1).Value = headers[i];
+
+        var headerRange = worksheet.Range(4, 1, 4, headers.Length);
+        headerRange.Style.Font.Bold = true;
+        headerRange.Style.Fill.BackgroundColor = XLColor.FromArgb(52, 58, 64);
+        headerRange.Style.Font.FontColor = XLColor.White;
+        headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        headerRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+        headerRange.Style.Alignment.WrapText = true;
+        worksheet.Row(4).Height = 25;
+
+        int row = 5;
+        foreach (var v in vencimientos)
+        {
+            worksheet.Cell(row, 1).Value = v.Codigo;
+            worksheet.Cell(row, 2).Value = v.Nombre;
+            worksheet.Cell(row, 3).Value = v.CategoriaNombre ?? "N/A";
+            worksheet.Cell(row, 4).Value = v.AlmacenNombre;
+            worksheet.Cell(row, 5).Value = v.AlmacenTipo ?? "";
+            worksheet.Cell(row, 6).Value = v.StockActual;
+            worksheet.Cell(row, 7).Value = v.FechaCaducidad.ToString("dd/MM/yyyy");
+            worksheet.Cell(row, 8).Value = v.DiasRestantes;
+            worksheet.Cell(row, 9).Value = v.Estado == "VENCIDO" ? "VENCIDO" : "POR VENCER";
+            worksheet.Cell(row, 10).Value = v.ValorInventario;
+            worksheet.Cell(row, 10).Style.NumberFormat.Format = "$ #,##0.00";
+
+            var color = v.Estado == "VENCIDO"
+                ? XLColor.FromArgb(255, 200, 200)
+                : XLColor.FromArgb(255, 235, 150);
+
+            worksheet.Cell(row, 8).Style.Fill.BackgroundColor = color;
+            worksheet.Cell(row, 9).Style.Fill.BackgroundColor = color;
+            worksheet.Cell(row, 9).Style.Font.Bold = true;
+
+            row++;
+        }
+
+        if (vencimientos.Count == 0)
+        {
+            worksheet.Cell(row, 1).Value = "No hay productos próximos a vencer con los filtros seleccionados.";
+            worksheet.Range(row, 1, row, headers.Length).Merge();
+            worksheet.Cell(row, 1).Style.Font.Italic = true;
+            worksheet.Cell(row, 1).Style.Font.FontColor = XLColor.Gray;
+            row++;
+        }
+
+        int totalRow = row + 1;
+        worksheet.Cell(totalRow, 1).Value = "TOTAL REGISTROS:";
+        worksheet.Cell(totalRow, 2).Value = vencimientos.Count;
+        worksheet.Cell(totalRow, 4).Value = "TOTAL UNIDADES:";
+        worksheet.Cell(totalRow, 5).Value = vencimientos.Sum(v => v.StockActual);
+        worksheet.Cell(totalRow, 7).Value = "VALOR TOTAL:";
+        worksheet.Cell(totalRow, 8).Value = vencimientos.Sum(v => v.ValorInventario);
+        worksheet.Cell(totalRow, 8).Style.NumberFormat.Format = "$ #,##0.00";
+
+        for (int c = 1; c <= headers.Length; c++)
+            worksheet.Cell(totalRow, c).Style.Font.Bold = true;
+
+        worksheet.Columns().AdjustToContents();
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return stream.ToArray();
+    }
+
+    private static byte[] GenerarPdfVencimientos(
+        List<ProductoVencimientoDto> vencimientos,
+        int dias,
+        string almacenNombre)
+    {
+        var totalVencidos = vencimientos.Count(v => v.Estado == "VENCIDO");
+        var totalPorVencer = vencimientos.Count(v => v.Estado == "POR_VENCER");
+        var totalUnidades = vencimientos.Sum(v => v.StockActual);
+        var totalValor = vencimientos.Sum(v => v.ValorInventario);
+
+        return Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A4.Landscape());
+                page.Margin(1.5f, Unit.Centimetre);
+                page.PageColor(Colors.White);
+                page.DefaultTextStyle(x => x.FontSize(7));
+
+                page.Header()
+                    .Column(column =>
+                    {
+                        column.Item().AlignCenter()
+                            .Text("REPORTE DE PRODUCTOS PRÓXIMOS A VENCER")
+                            .SemiBold().FontSize(16).FontColor(Colors.Red.Medium);
+
+                        column.Item().PaddingTop(4).Row(row =>
+                        {
+                            row.RelativeItem().Text($"Fecha de reporte: {DateTime.Now:dd/MM/yyyy HH:mm}");
+                            row.RelativeItem().AlignCenter().Text($"Filtro: {almacenNombre}");
+                            row.RelativeItem().AlignRight().Text($"Vencen en {dias} días o ya vencidos");
+                        });
+
+                        column.Item().PaddingTop(6).LineHorizontal(1).LineColor(Colors.Black);
+                    });
+
+                page.Content()
+                    .PaddingVertical(0.4f, Unit.Centimetre)
+                    .Column(column =>
+                    {
+                        column.Item().PaddingBottom(8).Row(row =>
+                        {
+                            row.RelativeItem().Column(c =>
+                            {
+                                c.Item().Text("Registros").FontSize(6).FontColor(Colors.Grey.Darken1);
+                                c.Item().Text($"{vencimientos.Count}").FontSize(12).Bold();
+                            });
+                            row.RelativeItem().Column(c =>
+                            {
+                                c.Item().Text("Vencidos").FontSize(6).FontColor(Colors.Grey.Darken1);
+                                c.Item().Text($"{totalVencidos}").FontSize(12).Bold().FontColor(Colors.Red.Darken2);
+                            });
+                            row.RelativeItem().Column(c =>
+                            {
+                                c.Item().Text("Por vencer").FontSize(6).FontColor(Colors.Grey.Darken1);
+                                c.Item().Text($"{totalPorVencer}").FontSize(12).Bold().FontColor(Colors.Orange.Darken2);
+                            });
+                            row.RelativeItem().Column(c =>
+                            {
+                                c.Item().Text("Unidades").FontSize(6).FontColor(Colors.Grey.Darken1);
+                                c.Item().Text($"{totalUnidades}").FontSize(12).Bold();
+                            });
+                            row.RelativeItem().Column(c =>
+                            {
+                                c.Item().Text("Valor inventario").FontSize(6).FontColor(Colors.Grey.Darken1);
+                                c.Item().Text($"${totalValor:N2}").FontSize(12).Bold().FontColor(Colors.Green.Darken2);
+                            });
+                        });
+
+                        if (vencimientos.Count == 0)
+                        {
+                            column.Item().PaddingTop(20).AlignCenter()
+                                .Text("No hay productos próximos a vencer con los filtros seleccionados.")
+                                .Italic().FontSize(10).FontColor(Colors.Grey.Darken1);
+                        }
+                        else
+                        {
+                            column.Item().Table(table =>
+                            {
+                                table.ColumnsDefinition(columns =>
+                                {
+                                    columns.RelativeColumn(1.2f); // Código
+                                    columns.RelativeColumn(2.6f); // Producto
+                                    columns.RelativeColumn(1.5f); // Categoría
+                                    columns.RelativeColumn(2);    // Almacén
+                                    columns.RelativeColumn(0.8f); // Tipo
+                                    columns.RelativeColumn(0.8f); // Stock
+                                    columns.RelativeColumn(1.1f); // Caducidad
+                                    columns.RelativeColumn(0.9f); // Días
+                                    columns.RelativeColumn(1.1f); // Estado
+                                    columns.RelativeColumn(1.3f); // Valor
+                                });
+
+                                table.Header(header =>
+                                {
+                                    header.Cell().Element(HeaderCellStyle).Text("CÓDIGO");
+                                    header.Cell().Element(HeaderCellStyle).Text("PRODUCTO");
+                                    header.Cell().Element(HeaderCellStyle).Text("CATEGORÍA");
+                                    header.Cell().Element(HeaderCellStyle).Text("ALMACÉN");
+                                    header.Cell().Element(HeaderCellStyle).AlignCenter().Text("TIPO");
+                                    header.Cell().Element(HeaderCellStyle).AlignCenter().Text("STOCK");
+                                    header.Cell().Element(HeaderCellStyle).AlignCenter().Text("CADUCIDAD");
+                                    header.Cell().Element(HeaderCellStyle).AlignCenter().Text("DÍAS");
+                                    header.Cell().Element(HeaderCellStyle).AlignCenter().Text("ESTADO");
+                                    header.Cell().Element(HeaderCellStyle).AlignRight().Text("VALOR");
+                                });
+
+                                foreach (var v in vencimientos)
+                                {
+                                    var esVencido = v.Estado == "VENCIDO";
+
+                                    table.Cell().Element(CellStyle).Text(v.Codigo);
+                                    table.Cell().Element(CellStyle).Text(v.Nombre);
+                                    table.Cell().Element(CellStyle).Text(v.CategoriaNombre ?? "N/A");
+                                    table.Cell().Element(CellStyle).Text(v.AlmacenNombre);
+                                    table.Cell().Element(CellStyle).AlignCenter().Text(v.AlmacenTipo ?? "");
+                                    table.Cell().Element(CellStyle).AlignCenter().Text(v.StockActual.ToString());
+                                    table.Cell().Element(CellStyle).AlignCenter().Text(v.FechaCaducidad.ToString("dd/MM/yyyy"));
+                                    table.Cell().Element(CellStyle).AlignCenter()
+                                        .Text(v.DiasRestantes.ToString())
+                                        .FontColor(esVencido ? Colors.Red.Darken2 : Colors.Orange.Darken2)
+                                        .SemiBold();
+                                    table.Cell().Element(CellStyle).AlignCenter()
+                                        .Text(esVencido ? "VENCIDO" : "POR VENCER")
+                                        .FontColor(esVencido ? Colors.Red.Darken2 : Colors.Orange.Darken2)
+                                        .SemiBold();
+                                    table.Cell().Element(CellStyle).AlignRight().Text($"${v.ValorInventario:N2}");
+                                }
+                            });
+
+                            column.Item().PaddingTop(8).AlignRight().Row(row =>
+                            {
+                                row.ConstantItem(160).Text("TOTAL REGISTROS:").SemiBold().FontSize(8);
+                                row.ConstantItem(50).AlignRight().Text($"{vencimientos.Count}").SemiBold().FontSize(8);
+                                row.ConstantItem(120).Text("TOTAL UNIDADES:").SemiBold().FontSize(8);
+                                row.ConstantItem(50).AlignRight().Text($"{totalUnidades}").SemiBold().FontSize(8);
+                                row.ConstantItem(110).Text("VALOR TOTAL:").SemiBold().FontSize(8);
+                                row.ConstantItem(90).AlignRight().Text($"${totalValor:N2}").SemiBold().FontSize(8).FontColor(Colors.Green.Darken2);
+                            });
+                        }
+
+                        column.Item().PaddingTop(10).Row(row =>
+                        {
+                            row.RelativeItem().Text("Leyenda:").FontSize(6).SemiBold();
+                            row.RelativeItem().Text("● Vencido").FontSize(6).FontColor(Colors.Red.Darken2);
+                            row.RelativeItem().Text("● Por vencer").FontSize(6).FontColor(Colors.Orange.Darken2);
+                        });
+                    });
+
+                page.Footer()
+                    .AlignCenter()
+                    .Text(x =>
+                    {
+                        x.Span("Página ").FontSize(7);
+                        x.CurrentPageNumber().FontSize(7);
+                        x.Span(" de ").FontSize(7);
+                        x.TotalPages().FontSize(7);
+                        x.Span(" | Generado: ").FontSize(6).FontColor(Colors.Grey.Medium);
+                        x.Span($"{DateTime.Now:dd/MM/yyyy HH:mm}").FontSize(6).FontColor(Colors.Grey.Medium);
                     });
             });
         }).GeneratePdf();

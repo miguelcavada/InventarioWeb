@@ -257,6 +257,57 @@ public static class ReportesEndpoints
         })
         .WithName("GetProductosProximosAVencer")
         .WithDescription("Obtiene los productos próximos a vencer (o ya vencidos) por almacén");
+
+        api.MapGet("/vencimientos/excel", async (
+            [FromServices] IAlmacenService almacenService,
+            [FromServices] IUnitOfWork unitOfWork,
+            [FromServices] IReportService reportService,
+            [FromQuery] int? almacenId = null,
+            [FromQuery] int dias = 30) =>
+        {
+            var result = await almacenService.GetVencimientosAsync(almacenId, dias);
+            if (!result.IsSuccess)
+                return Results.BadRequest(new { success = false, error = result.ErrorMessage });
+
+            var almacenNombre = await ObtenerNombreAlmacenAsync(unitOfWork, almacenId);
+            var bytes = reportService.GenerarExcelVencimientos(
+                result.Data ?? Enumerable.Empty<ProductoVencimientoDto>(), dias, almacenNombre);
+
+            return Results.File(bytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"Vencimientos_{DateTime.Now:yyyyMMdd}.xlsx");
+        })
+        .WithName("ExportarVencimientosExcel")
+        .WithDescription("Exporta los productos próximos a vencer a Excel");
+
+        api.MapGet("/vencimientos/pdf", async (
+            [FromServices] IAlmacenService almacenService,
+            [FromServices] IUnitOfWork unitOfWork,
+            [FromServices] IReportService reportService,
+            [FromQuery] int? almacenId = null,
+            [FromQuery] int dias = 30) =>
+        {
+            var result = await almacenService.GetVencimientosAsync(almacenId, dias);
+            if (!result.IsSuccess)
+                return Results.BadRequest(new { success = false, error = result.ErrorMessage });
+
+            var almacenNombre = await ObtenerNombreAlmacenAsync(unitOfWork, almacenId);
+            var bytes = reportService.GenerarPdfVencimientos(
+                result.Data ?? Enumerable.Empty<ProductoVencimientoDto>(), dias, almacenNombre);
+
+            return Results.File(bytes, "application/pdf", $"Vencimientos_{DateTime.Now:yyyyMMdd}.pdf");
+        })
+        .WithName("ExportarVencimientosPdf")
+        .WithDescription("Exporta los productos próximos a vencer a PDF");
+    }
+
+    private static async Task<string> ObtenerNombreAlmacenAsync(IUnitOfWork unitOfWork, int? almacenId)
+    {
+        if (!almacenId.HasValue || almacenId.Value <= 0)
+            return "Todos los almacenes";
+
+        var almacen = await unitOfWork.Almacenes.GetByIdAsync(almacenId.Value);
+        return almacen?.Nombre ?? $"Almacén {almacenId.Value}";
     }
 
     /// <summary>
