@@ -1,0 +1,69 @@
+@implements IDisposable
+@inject ToastService Toast
+
+<div class="toast-stack">
+    @foreach (var toast in toasts)
+    {
+        <div class="alert alert-@CssClass(toast.Type) shadow-sm d-flex align-items-start gap-2 mb-2" role="alert">
+            <i class="bi @Icon(toast.Type)"></i>
+            <div class="flex-grow-1">@toast.Text</div>
+            <button type="button" class="btn-close" aria-label="Cerrar" @onclick="() => Remove(toast.Id)"></button>
+        </div>
+    }
+</div>
+
+@code {
+    private readonly List<ToastMessage> toasts = new();
+    private readonly Dictionary<Guid, System.Threading.Timer> timers = new();
+
+    protected override void OnInitialized()
+    {
+        Toast.OnShow += HandleShow;
+    }
+
+    private void HandleShow(ToastMessage message)
+    {
+        _ = InvokeAsync(() =>
+        {
+            toasts.Add(message);
+            timers[message.Id] = new System.Threading.Timer(
+                _ => Remove(message.Id), null, 4500, Timeout.Infinite);
+            StateHasChanged();
+        });
+    }
+
+    private void Remove(Guid id)
+    {
+        _ = InvokeAsync(() =>
+        {
+            if (timers.Remove(id, out var timer))
+                timer.Dispose();
+
+            toasts.RemoveAll(t => t.Id == id);
+            StateHasChanged();
+        });
+    }
+
+    private static string CssClass(ToastType type) => type switch
+    {
+        ToastType.Success => "success",
+        ToastType.Error => "danger",
+        ToastType.Warning => "warning",
+        _ => "info"
+    };
+
+    private static string Icon(ToastType type) => type switch
+    {
+        ToastType.Success => "bi-check-circle-fill",
+        ToastType.Error => "bi-x-circle-fill",
+        ToastType.Warning => "bi-exclamation-triangle-fill",
+        _ => "bi-info-circle-fill"
+    };
+
+    public void Dispose()
+    {
+        Toast.OnShow -= HandleShow;
+        foreach (var timer in timers.Values)
+            timer.Dispose();
+    }
+}

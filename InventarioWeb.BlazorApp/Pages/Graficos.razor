@@ -1,0 +1,274 @@
+@page "/graficos"
+@attribute [Authorize]
+@implements IAsyncDisposable
+@inject IGraficoApiService GraficosService
+@inject IJSRuntime JS
+
+<PageTitle>Gráficos - Inventario</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="page-title"><i class="bi bi-bar-chart-line"></i> Gráficos y estadísticas</h1>
+        <small class="text-muted">Análisis visual del inventario</small>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <label class="text-muted small mb-0" for="anioGrafico">Año</label>
+        <select id="anioGrafico" class="form-select form-select-sm" style="width:auto" value="@anio" @onchange="CambiarAnio">
+            @for (var y = DateTime.Now.Year; y >= DateTime.Now.Year - 4; y--)
+            {
+                <option value="@y">@y</option>
+            }
+        </select>
+        <button class="btn btn-outline-secondary btn-sm" @onclick="CargarAsync" disabled="@loading">
+            <i class="bi bi-arrow-clockwise"></i> Actualizar
+        </button>
+    </div>
+</div>
+
+@if (loading)
+{
+    <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2">Cargando estadísticas...</p>
+    </div>
+}
+else if (error is not null)
+{
+    <div class="alert alert-danger d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-exclamation-triangle"></i> @error</span>
+        <button class="btn btn-sm btn-outline-danger" @onclick="CargarAsync">Reintentar</button>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="bi bi-check-circle display-5 opacity-75"></i>
+                    <div>
+                        <div class="small text-uppercase opacity-75">Stock normal</div>
+                        <div class="display-6 fw-bold lh-1">@resumen.StockNormal</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card bg-warning text-dark h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="bi bi-exclamation-triangle display-5 opacity-75"></i>
+                    <div>
+                        <div class="small text-uppercase opacity-75">Stock bajo</div>
+                        <div class="display-6 fw-bold lh-1">@resumen.StockBajo</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card bg-danger text-white h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="bi bi-x-circle display-5 opacity-75"></i>
+                    <div>
+                        <div class="small text-uppercase opacity-75">Sin stock</div>
+                        <div class="display-6 fw-bold lh-1">@resumen.SinStock</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card bg-secondary text-white h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="bi bi-pause-circle display-5 opacity-75"></i>
+                    <div>
+                        <div class="small text-uppercase opacity-75">Inactivos</div>
+                        <div class="display-6 fw-bold lh-1">@resumen.Inactivos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-pie-chart"></i> Productos por categoría
+                </div>
+                <div class="card-body">
+                    <div class="position-relative" style="height:320px">
+                        <canvas id="graficoCategorias"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-shop"></i> Stock por almacén
+                </div>
+                <div class="card-body">
+                    <div class="position-relative" style="height:320px">
+                        <canvas id="graficoAlmacenes"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-graph-up"></i> Movimientos mensuales - @anio
+                </div>
+                <div class="card-body">
+                    <div class="position-relative" style="height:320px">
+                        <canvas id="graficoMovimientos"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-exclamation-triangle"></i> Estado del inventario
+                </div>
+                <div class="card-body">
+                    <div class="position-relative" style="height:320px">
+                        <canvas id="graficoEstadoInventario"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-trophy"></i> Top 10 productos más movidos
+                </div>
+                <div class="card-body">
+                    <div class="position-relative" style="height:340px">
+                        <canvas id="graficoTopProductos"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private ResumenInventarioGrafico resumen = new();
+    private List<CategoriaGrafico> categorias = new();
+    private List<AlmacenGrafico> almacenes = new();
+    private MovimientosMesGrafico movimientos = new();
+    private List<TopProductoGrafico> topProductos = new();
+
+    private int anio = DateTime.Now.Year;
+    private bool loading = true;
+    private bool datosListos;
+    private bool dibujado;
+    private string? error;
+
+    protected override Task OnInitializedAsync() => CargarAsync();
+
+    private async Task CargarAsync()
+    {
+        loading = true;
+        dibujado = false;
+        error = null;
+
+        var resumenTask = GraficosService.GetResumenInventarioAsync();
+        var categoriasTask = GraficosService.GetProductosPorCategoriaAsync();
+        var almacenesTask = GraficosService.GetStockPorAlmacenAsync();
+        var movimientosTask = GraficosService.GetMovimientosPorMesAsync(anio);
+        var topTask = GraficosService.GetTopProductosAsync();
+
+        await Task.WhenAll(resumenTask, categoriasTask, almacenesTask, movimientosTask, topTask);
+
+        var resumenResult = await resumenTask;
+        var categoriasResult = await categoriasTask;
+        var almacenesResult = await almacenesTask;
+        var movimientosResult = await movimientosTask;
+        var topResult = await topTask;
+
+        var errores = new List<string>();
+        if (!resumenResult.Success) errores.Add(resumenResult.Error ?? "No se pudo cargar el resumen del inventario.");
+        if (!categoriasResult.Success) errores.Add(categoriasResult.Error ?? "No se pudieron cargar las categorías.");
+        if (!almacenesResult.Success) errores.Add(almacenesResult.Error ?? "No se pudo cargar el stock por almacén.");
+        if (!movimientosResult.Success) errores.Add(movimientosResult.Error ?? "No se pudieron cargar los movimientos.");
+        if (!topResult.Success) errores.Add(topResult.Error ?? "No se pudieron cargar los productos más movidos.");
+
+        if (errores.Count > 0)
+        {
+            error = string.Join(" ", errores.Distinct());
+            loading = false;
+            return;
+        }
+
+        resumen = resumenResult.Data ?? new();
+        categorias = categoriasResult.Data ?? new();
+        almacenes = almacenesResult.Data ?? new();
+        movimientos = movimientosResult.Data ?? new();
+        topProductos = topResult.Data ?? new();
+        datosListos = true;
+        loading = false;
+    }
+
+    private async Task CambiarAnio(ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), out var nuevo) || nuevo == anio)
+            return;
+
+        anio = nuevo;
+        error = null;
+
+        var result = await GraficosService.GetMovimientosPorMesAsync(anio);
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudieron cargar los movimientos del año seleccionado.";
+            return;
+        }
+
+        movimientos = result.Data ?? new();
+        dibujado = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!datosListos || dibujado || loading || error is not null)
+            return;
+
+        dibujado = true;
+
+        try
+        {
+            await JS.InvokeVoidAsync("inventarioCharts.render", new
+            {
+                categorias,
+                almacenes,
+                movimientos,
+                resumen,
+                topProductos
+            });
+        }
+        catch (Exception ex)
+        {
+            error = $"No se pudieron dibujar los gráficos: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("inventarioCharts.destroyAll");
+        }
+        catch
+        {
+            // La página ya se descargó; no hay nada que limpiar.
+        }
+    }
+}

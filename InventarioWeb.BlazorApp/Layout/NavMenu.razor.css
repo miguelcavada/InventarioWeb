@@ -81,3 +81,27 @@
         overflow-y: auto;
     }
 }
+
+.nav-section {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.45);
+    font-weight: 700;
+    padding: 1rem 1rem 0.35rem 1rem;
+}
+
+.nav-item {
+    padding-bottom: 0.15rem;
+}
+
+.nav-item ::deep a {
+    height: 2.4rem;
+    line-height: 2.4rem;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.nav-item ::deep .bi {
+    margin-right: 0.5rem;
+}

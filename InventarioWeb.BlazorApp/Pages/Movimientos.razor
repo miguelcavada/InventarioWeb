@@ -1,0 +1,148 @@
+﻿@page "/movimientos"
+@attribute [Authorize(Roles = "Admin,Gerente,Operador")]
+@inject IMovimientoApiService MovimientoService
+
+<PageTitle>Movimientos - Inventario</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="page-title"><i class="bi bi-arrow-left-right"></i> Movimientos</h1>
+        <small class="text-muted">@movimientos.Count movimiento(s)</small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-success" href="movimientos/nuevo/ENTRADA">
+            <i class="bi bi-box-arrow-in-down"></i> Entrada
+        </a>
+        <a class="btn btn-danger" href="movimientos/nuevo/SALIDA">
+            <i class="bi bi-box-arrow-up"></i> Salida
+        </a>
+        <AuthorizeView Roles="Admin,Gerente">
+            <a class="btn btn-info text-white" href="movimientos/nuevo/TRASLADO">
+                <i class="bi bi-arrow-left-right"></i> Traslado
+            </a>
+        </AuthorizeView>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Tipo</label>
+                <select class="form-select" @bind="tipo" @bind:after="Cargar">
+                    <option value="TODOS">Todos</option>
+                    <option value="ENTRADA">Entradas</option>
+                    <option value="SALIDA">Salidas</option>
+                    <option value="TRASLADO">Traslados</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Desde</label>
+                <InputDate @bind-Value="desde" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Hasta</label>
+                <InputDate @bind-Value="hasta" class="form-control" />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-primary w-100" @onclick="Cargar"><i class="bi bi-funnel"></i> Filtrar</button>
+                <button class="btn btn-outline-secondary" @onclick="Limpiar"><i class="bi bi-x-lg"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Tipo</th>
+                    <th>Documento</th>
+                    <th>Fecha</th>
+                    <th>Almacén origen</th>
+                    <th>Almacén destino</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (loading)
+                {
+                    <tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
+                }
+                else if (movimientos.Count == 0)
+                {
+                    <tr><td colspan="7"><div class="empty-state"><i class="bi bi-arrow-left-right"></i>No hay movimientos para los filtros seleccionados.</div></td></tr>
+                }
+                @foreach (var m in movimientos)
+                {
+                    <tr>
+                        <td><span class="badge @BadgeTipo(m.Tipo)">@m.Tipo</span></td>
+                        <td><code>@m.NumeroDocumento</code></td>
+                        <td>@m.FechaMovimiento.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@(m.AlmacenOrigenNombre ?? "-")</td>
+                        <td>@(m.AlmacenDestinoNombre ?? "-")</td>
+                        <td class="text-end">@m.Total.ToString("C2")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" href="@($"movimientos/{m.Id}")" title="Ver detalle">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<Movimiento> movimientos = new();
+    private bool loading = true;
+    private string? error;
+    private string tipo = "TODOS";
+    private DateTime? desde;
+    private DateTime? hasta;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        loading = true;
+        var result = await MovimientoService.GetMovimientosAsync(tipo, desde, hasta);
+        loading = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudieron cargar los movimientos.";
+            return;
+        }
+
+        error = null;
+        movimientos = result.Data ?? new();
+    }
+
+    private async Task Limpiar()
+    {
+        tipo = "TODOS";
+        desde = null;
+        hasta = null;
+        await Cargar();
+    }
+
+    private static string BadgeTipo(string tipo) => tipo switch
+    {
+        "ENTRADA" => "bg-success",
+        "SALIDA" => "bg-danger",
+        "TRASLADO" => "bg-info",
+        _ => "bg-secondary"
+    };
+}

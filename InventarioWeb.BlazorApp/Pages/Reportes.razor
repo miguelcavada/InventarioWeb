@@ -1,0 +1,294 @@
+@page "/reportes"
+@attribute [Authorize]
+@inject IReporteApiService ReporteService
+@inject IAlmacenApiService AlmacenService
+@inject DescargaService Descarga
+@inject NavigationManager Navigation
+@inject ToastService Toast
+
+<PageTitle>Reportes - Inventario</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="page-title"><i class="bi bi-file-earmark-bar-graph"></i> Centro de reportes</h1>
+        <small class="text-muted">Exporte la información del inventario en Excel o PDF</small>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+}
+
+<div class="row g-3">
+    <!-- Reportes de productos -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-box-seam"></i> Reportes de productos</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Exporte el catálogo completo de productos con stock y precios.</p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-success" disabled="@descargando" @onclick="DescargarProductosExcel">
+                        <i class="bi bi-file-earmark-excel"></i> Exportar a Excel
+                    </button>
+                    <button class="btn btn-danger" disabled="@descargando" @onclick="DescargarProductosPdf">
+                        <i class="bi bi-file-earmark-pdf"></i> Exportar a PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock bajo -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Stock bajo</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Productos por debajo del stock mínimo permitido.</p>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-success" disabled="@descargando" @onclick="DescargarStockBajoExcel">
+                        <i class="bi bi-file-earmark-excel"></i> Exportar a Excel
+                    </button>
+                    <button class="btn btn-danger" disabled="@descargando" @onclick="DescargarStockBajoPdf">
+                        <i class="bi bi-file-earmark-pdf"></i> Exportar a PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventario actual por almacén -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-shop"></i> Inventario actual por almacén</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Consulte el inventario actual de productos en cada almacén o mercado.</p>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <select class="form-select" @bind="almacenInventario">
+                            <option value="0">-- Seleccione un almacén --</option>
+                            @foreach (var a in almacenes)
+                            {
+                                <option value="@a.Id">@a.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-info w-100 text-nowrap" @onclick="VerInventario">
+                            <i class="bi bi-eye"></i> Ver inventario
+                        </button>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-success w-100" disabled="@(descargando || almacenInventario == 0)"
+                                @onclick="DescargarInventarioAlmacenExcel">
+                            <i class="bi bi-file-earmark-excel"></i> Excel
+                        </button>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-danger w-100" disabled="@(descargando || almacenInventario == 0)"
+                                @onclick="DescargarInventarioAlmacenPdf">
+                            <i class="bi bi-file-earmark-pdf"></i> PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movimientos -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Reportes de movimientos</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Exporte el historial de entradas, salidas y traslados, con filtros opcionales.</p>
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <select class="form-select" @bind="tipoMovimiento">
+                            <option value="TODOS">Todos los tipos</option>
+                            <option value="ENTRADA">Solo entradas</option>
+                            <option value="SALIDA">Solo salidas</option>
+                            <option value="TRASLADO">Solo traslados</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" class="form-control" @bind="desde" @bind:format="yyyy-MM-dd" title="Desde" />
+                    </div>
+                    <div class="col-md-3">
+                        <input type="date" class="form-control" @bind="hasta" @bind:format="yyyy-MM-dd" title="Hasta" />
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-success flex-fill" disabled="@descargando" @onclick="DescargarMovimientosExcel">
+                            <i class="bi bi-file-earmark-excel"></i> Excel
+                        </button>
+                        <button class="btn btn-danger flex-fill" disabled="@descargando" @onclick="DescargarMovimientosPdf">
+                            <i class="bi bi-file-earmark-pdf"></i> PDF
+                        </button>
+                    </div>
+                </div>
+                @if (desde.HasValue != hasta.HasValue)
+                {
+                    <small class="text-muted d-block mt-2">
+                        <i class="bi bi-info-circle"></i> Indique ambas fechas para filtrar por rango.
+                    </small>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventario diario -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Inventario diario por punto de venta</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Existencia inicial, movimientos del día y existencia final por producto.</p>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <select class="form-select" @bind="almacenDiario">
+                            <option value="0">-- Seleccione un almacén --</option>
+                            @foreach (var a in almacenes)
+                            {
+                                <option value="@a.Id">@a.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="date" class="form-control" @bind="fechaDiario" @bind:format="yyyy-MM-dd" />
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-info w-100 text-nowrap" @onclick="VerInventarioDiario">
+                            <i class="bi bi-eye"></i> Ver
+                        </button>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-success w-100" disabled="@(descargando || almacenDiario == 0)"
+                                @onclick="DescargarInventarioDiarioExcel">
+                            <i class="bi bi-file-earmark-excel"></i> Excel
+                        </button>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-danger w-100" disabled="@(descargando || almacenDiario == 0)"
+                                @onclick="DescargarInventarioDiarioPdf">
+                            <i class="bi bi-file-earmark-pdf"></i> PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Almacen> almacenes = new();
+    private int almacenInventario;
+    private int almacenDiario;
+    private DateTime fechaDiario = DateTime.Today;
+    private string tipoMovimiento = "TODOS";
+    private DateTime? desde;
+    private DateTime? hasta;
+    private bool descargando;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await AlmacenService.GetAlmacenesAsync();
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudieron cargar los almacenes.";
+            return;
+        }
+
+        almacenes = result.Data ?? new();
+    }
+
+    private Task DescargarProductosExcel() =>
+        DescargarAsync("api/reportes/productos/excel", "Productos.xlsx");
+
+    private Task DescargarProductosPdf() =>
+        DescargarAsync("api/reportes/productos/pdf", "Productos.pdf");
+
+    private Task DescargarStockBajoExcel() =>
+        DescargarAsync("api/reportes/stock-bajo/excel", "StockBajo.xlsx");
+
+    private Task DescargarStockBajoPdf() =>
+        DescargarAsync("api/reportes/stock-bajo/pdf", "StockBajo.pdf");
+
+    private Task DescargarInventarioAlmacenExcel() =>
+        DescargarAsync($"api/reportes/inventario-almacen/{almacenInventario}/excel", "Inventario.xlsx");
+
+    private Task DescargarInventarioAlmacenPdf() =>
+        DescargarAsync($"api/reportes/inventario-almacen/{almacenInventario}/pdf", "Inventario.pdf");
+
+    private Task DescargarMovimientosExcel() => DescargarMovimientosAsync("excel");
+
+    private Task DescargarMovimientosPdf() => DescargarMovimientosAsync("pdf");
+
+    private Task DescargarInventarioDiarioExcel() =>
+        DescargarAsync(
+            $"api/reportes/inventario-diario/{almacenDiario}/excel?fecha={fechaDiario:yyyy-MM-dd}",
+            "InventarioDiario.xlsx");
+
+    private Task DescargarInventarioDiarioPdf() =>
+        DescargarAsync(
+            $"api/reportes/inventario-diario/{almacenDiario}/pdf?fecha={fechaDiario:yyyy-MM-dd}",
+            "InventarioDiario.pdf");
+
+    private Task DescargarMovimientosAsync(string formato)
+    {
+        var url = $"api/reportes/movimientos/{formato}?tipo={tipoMovimiento}";
+
+        if (desde.HasValue && hasta.HasValue)
+        {
+            url += $"&desde={desde.Value:yyyy-MM-dd}&hasta={hasta.Value:yyyy-MM-dd}";
+        }
+
+        var extension = formato == "excel" ? "xlsx" : "pdf";
+        return DescargarAsync(url, $"Movimientos.{extension}");
+    }
+
+    private async Task DescargarAsync(string url, string nombrePorDefecto)
+    {
+        descargando = true;
+
+        try
+        {
+            var resultado = await ReporteService.DescargarAsync(url, nombrePorDefecto);
+            await Descarga.DescargarAsync(resultado);
+        }
+        finally
+        {
+            descargando = false;
+        }
+    }
+
+    private void VerInventario()
+    {
+        if (almacenInventario == 0)
+        {
+            Toast.Warning("Seleccione un almacén para ver su inventario.");
+            return;
+        }
+
+        Navigation.NavigateTo($"/reportes/inventario-almacen/{almacenInventario}");
+    }
+
+    private void VerInventarioDiario()
+    {
+        if (almacenDiario == 0)
+        {
+            Toast.Warning("Seleccione un punto de venta para ver el inventario diario.");
+            return;
+        }
+
+        Navigation.NavigateTo($"/reportes/inventario-diario/{almacenDiario}?fecha={fechaDiario:yyyy-MM-dd}");
+    }
+}

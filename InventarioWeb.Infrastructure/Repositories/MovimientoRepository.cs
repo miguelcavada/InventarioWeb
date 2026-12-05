@@ -14,9 +14,22 @@ namespace InventarioWeb.Infrastructure.Repositories
     {
         public MovimientoRepository(AppDbContext context) : base(context) { }
 
+        public override async Task<IEnumerable<Movimiento>> GetAllAsync()
+        {
+            return await _context.Movimientos
+                .Include(m => m.AlmacenOrigen)
+                .Include(m => m.AlmacenDestino)
+                .Include(m => m.Detalles)
+                    .ThenInclude(d => d.Producto)
+                .OrderByDescending(m => m.FechaMovimiento)
+                .ToListAsync();
+        }
+
         public async Task<Movimiento?> GetMovimientoConDetallesAsync(int id)
         {
             return await _context.Movimientos
+                .Include(m => m.AlmacenOrigen)
+                .Include(m => m.AlmacenDestino)
                 .Include(m => m.Detalles)
                     .ThenInclude(d => d.Producto)
                 .FirstOrDefaultAsync(m => m.Id == id);
@@ -26,7 +39,10 @@ namespace InventarioWeb.Infrastructure.Repositories
         {
             return await _context.Movimientos
                 .Where(m => m.Tipo == tipo)
+                .Include(m => m.AlmacenOrigen)
+                .Include(m => m.AlmacenDestino)
                 .Include(m => m.Detalles)
+                    .ThenInclude(d => d.Producto)
                 .OrderByDescending(m => m.FechaMovimiento)
                 .ToListAsync();
         }
@@ -35,7 +51,10 @@ namespace InventarioWeb.Infrastructure.Repositories
         {
             return await _context.Movimientos
                 .Where(m => m.FechaMovimiento >= desde && m.FechaMovimiento <= hasta)
+                .Include(m => m.AlmacenOrigen)
+                .Include(m => m.AlmacenDestino)
                 .Include(m => m.Detalles)
+                    .ThenInclude(d => d.Producto)
                 .OrderByDescending(m => m.FechaMovimiento)
                 .ToListAsync();
         }

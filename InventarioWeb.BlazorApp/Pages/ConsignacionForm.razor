@@ -1,0 +1,344 @@
+﻿@page "/consignaciones/nuevo"
+@attribute [Authorize(Roles = "Admin,Gerente,Operador")]
+@inject IConsignacionApiService ConsignacionService
+@inject IAlmacenApiService AlmacenService
+@inject ToastService Toast
+@inject NavigationManager Navigation
+
+<PageTitle>Nueva consignación - Inventario</PageTitle>
+
+@if (loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="page-title"><i class="bi bi-box-arrow-right"></i> Nueva consignación</h1>
+            <small class="text-muted">Registre el vendedor y los productos a consignar</small>
+        </div>
+        <a class="btn btn-outline-secondary" href="consignaciones"><i class="bi bi-arrow-left"></i> Volver</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <EditForm Model="model">
+                <DataAnnotationsValidator />
+                <h6 class="form-section-title">Datos generales</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Número de consignación <span class="text-danger">*</span></label>
+                        <InputText @bind-Value="model.NumeroConsignacion" class="form-control" placeholder="CONS-001" />
+                        <ValidationMessage For="() => model.NumeroConsignacion" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha de entrega</label>
+                        <InputDate @bind-Value="model.FechaEntrega" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Almacén origen <span class="text-danger">*</span></label>
+                        <InputSelect @bind-Value="model.AlmacenOrigenId" @bind-Value:after="OnAlmacenChanged" class="form-select">
+                            <option value="0">-- Seleccione un almacén --</option>
+                            @foreach (var a in almacenes)
+                            {
+                                <option value="@a.Id">@a.Nombre</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => model.AlmacenOrigenId" />
+                    </div>
+                </div>
+
+                <h6 class="form-section-title mt-4">Datos del vendedor</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Vendedor <span class="text-danger">*</span></label>
+                        <InputText @bind-Value="model.VendedorNombre" class="form-control" placeholder="Nombre del vendedor" />
+                        <ValidationMessage For="() => model.VendedorNombre" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Contacto</label>
+                        <InputText @bind-Value="model.VendedorContacto" class="form-control" placeholder="Email o dirección" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Teléfono</label>
+                        <InputText @bind-Value="model.VendedorTelefono" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Observaciones</label>
+                        <InputTextArea @bind-Value="model.Observaciones" class="form-control" rows="2"
+                                       placeholder="Observaciones sobre la consignación..." />
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-plus-circle"></i> Agregar producto</div>
+        <div class="card-body">
+            @if (model.AlmacenOrigenId <= 0)
+            {
+                <p class="text-muted mb-0">Seleccione un almacén para cargar los productos disponibles.</p>
+            }
+            else if (productos.Count == 0)
+            {
+                <p class="text-warning mb-0">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Este almacén no tiene productos con stock disponible.
+                </p>
+            }
+            else
+            {
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small text-muted">Producto</label>
+                        <select class="form-select" @bind="productoSeleccionadoId">
+                            <option value="0">-- Seleccione un producto --</option>
+                            @foreach (var p in productos)
+                            {
+                                <option value="@p.ProductoId">@p.Display</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted">Cantidad</label>
+                        <InputNumber @bind-Value="cantidad" class="form-control" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted">Stock</label>
+                        <input class="form-control bg-white" readonly value="@StockInfo" />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-success w-100" @onclick="AgregarLinea">
+                            <i class="bi bi-plus-lg"></i> Agregar producto
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-list-check"></i> Productos a consignar</span>
+            <span class="fw-bold">Total: @Total.ToString("C2")</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th class="text-end">Cantidad</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (lineas.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">No hay productos agregados a la consignación.</td></tr>
+                    }
+                    @foreach (var l in lineas)
+                    {
+                        <tr>
+                            <td><code>@l.Producto.Codigo</code></td>
+                            <td>@l.Producto.Nombre</td>
+                            <td class="text-end">@l.Cantidad</td>
+                            <td class="text-end">@l.Precio.ToString("C2")</td>
+                            <td class="text-end">@l.Subtotal.ToString("C2")</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => QuitarLinea(l)">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">@lineas.Count producto(s)</small>
+            <button class="btn btn-primary" @onclick="Guardar" disabled="@guardando">
+                @if (guardando)
+                {
+                    <span class="spinner-border spinner-border-sm me-1"></span>
+                }
+                <i class="bi bi-save"></i> Crear consignación
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    private Consignacion model = new();
+    private List<Almacen> almacenes = new();
+    private List<ProductoStock> productos = new();
+    private List<Linea> lineas = new();
+    private int productoSeleccionadoId;
+    private int cantidad = 1;
+    private bool loading = true;
+    private bool guardando;
+    private string? error;
+
+    private decimal Total => lineas.Sum(l => l.Subtotal);
+    private ProductoStock? ProductoActual => productos.FirstOrDefault(p => p.ProductoId == productoSeleccionadoId);
+    private string StockInfo => ProductoActual is null
+        ? string.Empty
+        : $"{ProductoActual.StockActual} {ProductoActual.UnidadAbreviatura}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        model = new Consignacion
+        {
+            FechaEntrega = DateTime.Today,
+            Estado = "PENDIENTE"
+        };
+
+        var result = await AlmacenService.GetAlmacenesAsync();
+        almacenes = (result.Data ?? new()).Where(a => a.Activo).ToList();
+        loading = false;
+    }
+
+    private async Task OnAlmacenChanged()
+    {
+        lineas.Clear();
+        productos = new();
+        productoSeleccionadoId = 0;
+        error = null;
+
+        if (model.AlmacenOrigenId <= 0)
+            return;
+
+        var result = await ConsignacionService.GetProductosPorAlmacenAsync(model.AlmacenOrigenId);
+        productos = result.Data ?? new();
+
+        if (!result.Success)
+            error = result.Error ?? "No se pudieron cargar los productos del almacén.";
+    }
+
+    private void AgregarLinea()
+    {
+        error = null;
+
+        var producto = ProductoActual;
+        if (producto is null)
+        {
+            error = "Seleccione un producto.";
+            return;
+        }
+
+        if (cantidad <= 0)
+        {
+            error = "La cantidad debe ser mayor a 0.";
+            return;
+        }
+
+        var existente = lineas.FirstOrDefault(l => l.Producto.ProductoId == producto.ProductoId);
+        var cantidadTotal = cantidad + (existente?.Cantidad ?? 0);
+
+        if (cantidadTotal > producto.StockActual)
+        {
+            error = $"Stock insuficiente para {producto.Nombre}. Disponible: {producto.StockActual}.";
+            return;
+        }
+
+        if (existente is not null)
+        {
+            existente.Cantidad = cantidadTotal;
+        }
+        else
+        {
+            lineas.Add(new Linea
+            {
+                Producto = producto,
+                Cantidad = cantidad,
+                Precio = producto.PrecioVentaMinorista
+            });
+        }
+
+        productoSeleccionadoId = 0;
+        cantidad = 1;
+    }
+
+    private void QuitarLinea(Linea linea)
+    {
+        lineas.Remove(linea);
+    }
+
+    private async Task Guardar()
+    {
+        error = null;
+
+        if (string.IsNullOrWhiteSpace(model.NumeroConsignacion))
+        {
+            error = "Ingrese el número de consignación.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(model.VendedorNombre))
+        {
+            error = "Ingrese el nombre del vendedor.";
+            return;
+        }
+
+        if (model.AlmacenOrigenId <= 0)
+        {
+            error = "Seleccione el almacén de origen.";
+            return;
+        }
+
+        if (lineas.Count == 0)
+        {
+            error = "Agregue al menos un producto a la consignación.";
+            return;
+        }
+
+        var dto = new Consignacion
+        {
+            NumeroConsignacion = model.NumeroConsignacion,
+            FechaEntrega = model.FechaEntrega,
+            Estado = "PENDIENTE",
+            VendedorNombre = model.VendedorNombre,
+            VendedorContacto = model.VendedorContacto,
+            VendedorTelefono = model.VendedorTelefono,
+            Observaciones = model.Observaciones,
+            AlmacenOrigenId = model.AlmacenOrigenId,
+            Detalles = lineas.Select(l => new InventarioWeb.BlazorApp.Models.ConsignacionDetalle
+            {
+                ProductoId = l.Producto.ProductoId,
+                CantidadEntregada = l.Cantidad,
+                PrecioUnitario = l.Precio
+            }).ToList()
+        };
+
+        guardando = true;
+        var result = await ConsignacionService.CreateConsignacionAsync(dto);
+        guardando = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudo registrar la consignación.";
+            return;
+        }
+
+        Toast.Success(result.Message ?? "Consignación registrada.");
+        var id = result.Data?.Id ?? 0;
+        Navigation.NavigateTo(id > 0 ? $"/consignaciones/{id}" : "/consignaciones");
+    }
+
+    private class Linea
+    {
+        public ProductoStock Producto { get; set; } = default!;
+        public int Cantidad { get; set; }
+        public decimal Precio { get; set; }
+        public decimal Subtotal => Cantidad * Precio;
+    }
+}

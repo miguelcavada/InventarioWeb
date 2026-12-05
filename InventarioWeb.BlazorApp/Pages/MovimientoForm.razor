@@ -1,0 +1,415 @@
+﻿@page "/movimientos/nuevo/{Tipo}"
+@attribute [Authorize(Roles = "Admin,Gerente,Operador")]
+@inject IMovimientoApiService MovimientoService
+@inject IAlmacenApiService AlmacenService
+@inject IProductoApiService ProductoService
+@inject AuthenticationStateProvider AuthState
+@inject ToastService Toast
+@inject NavigationManager Navigation
+
+<PageTitle>@Titulo - Inventario</PageTitle>
+
+@if (accesoDenegado)
+{
+    <div class="alert alert-warning d-flex align-items-center gap-2 mt-4">
+        <i class="bi bi-shield-lock fs-4"></i>
+        <span>Solo un administrador o gerente puede registrar traslados.</span>
+    </div>
+    <a class="btn btn-outline-secondary" href="movimientos"><i class="bi bi-arrow-left"></i> Volver</a>
+}
+else if (loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="page-title"><i class="bi @Icono"></i> @Titulo</h1>
+            <small class="text-muted">Registre el documento y agregue los productos</small>
+        </div>
+        <a class="btn btn-outline-secondary" href="movimientos"><i class="bi bi-arrow-left"></i> Volver</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(avisoProductos))
+    {
+        <div class="alert alert-warning"><i class="bi bi-info-circle"></i> @avisoProductos</div>
+    }
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <EditForm Model="model">
+                <DataAnnotationsValidator />
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Número de documento <span class="text-danger">*</span></label>
+                        <InputText @bind-Value="model.NumeroDocumento" class="form-control" placeholder="DOC-001" />
+                        <ValidationMessage For="() => model.NumeroDocumento" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha</label>
+                        <InputDate @bind-Value="model.FechaMovimiento" Type="InputDateType.DateTimeLocal" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Almacén @(EsTraslado ? "origen" : "") <span class="text-danger">*</span></label>
+                        <InputSelect @bind-Value="model.AlmacenOrigenId" @bind-Value:after="OnAlmacenChanged" class="form-select">
+                            <option value="0">-- Seleccione --</option>
+                            @foreach (var a in almacenes)
+                            {
+                                <option value="@a.Id">@a.Nombre</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => model.AlmacenOrigenId" />
+                    </div>
+                    @if (EsTraslado)
+                    {
+                        <div class="col-md-3">
+                            <label class="form-label">Almacén destino <span class="text-danger">*</span></label>
+                            <InputSelect @bind-Value="model.AlmacenDestinoId" class="form-select">
+                                <option value="">-- Seleccione --</option>
+                                @foreach (var a in almacenes.Where(x => x.Id != model.AlmacenOrigenId))
+                                {
+                                    <option value="@a.Id">@a.Nombre</option>
+                                }
+                            </InputSelect>
+                        </div>
+                    }
+                    @if (EsSalida)
+                    {
+                        <div class="col-md-3">
+                            <label class="form-label">Motivo</label>
+                            <InputSelect @bind-Value="model.MotivoSalida" class="form-select">
+                                <option value="VENTA">Venta al público</option>
+                                <option value="MERMA">Merma / producto dañado</option>
+                                <option value="DEVOLUCION">Devolución a proveedor</option>
+                                <option value="AJUSTE">Ajuste de inventario</option>
+                                <option value="OTRO">Otro motivo</option>
+                            </InputSelect>
+                        </div>
+                    }
+                    <div class="col-md-6">
+                        <label class="form-label">Observación</label>
+                        <InputText @bind-Value="model.Observacion" class="form-control" placeholder="Opcional" />
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-plus-circle"></i> Agregar producto</div>
+        <div class="card-body">
+            @if (model.AlmacenOrigenId <= 0)
+            {
+                <p class="text-muted mb-0">Seleccione un almacén para cargar los productos.</p>
+            }
+            else
+            {
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small text-muted">Producto</label>
+                        <select class="form-select" @bind="productoSeleccionadoId">
+                            <option value="0">-- Seleccione un producto --</option>
+                            @foreach (var p in productos)
+                            {
+                                <option value="@p.ProductoId">@p.Display</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted">Cantidad</label>
+                        <InputNumber @bind-Value="cantidad" class="form-control" step="0.01" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted">Precio</label>
+                        <input class="form-control" readonly value="@PrecioSugerido.ToString("N2")" />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-success w-100" @onclick="AgregarLinea">
+                            <i class="bi bi-plus-lg"></i> Agregar
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-list-check"></i> Detalle del movimiento</span>
+            <span class="fw-bold">Total: @Total.ToString("C2")</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th class="text-end">Cantidad</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (lineas.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">Aún no ha agregado productos.</td></tr>
+                    }
+                    @foreach (var l in lineas)
+                    {
+                        <tr>
+                            <td><code>@l.Producto.Codigo</code></td>
+                            <td>@l.Producto.Nombre</td>
+                            <td class="text-end">@l.Cantidad</td>
+                            <td class="text-end">@l.Precio.ToString("C2")</td>
+                            <td class="text-end">@l.Subtotal.ToString("C2")</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => QuitarLinea(l)">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">@lineas.Count línea(s)</small>
+            <button class="btn btn-@BotonColor" @onclick="Guardar" disabled="@guardando">
+                @if (guardando)
+                {
+                    <span class="spinner-border spinner-border-sm me-1"></span>
+                }
+                <i class="bi bi-save"></i> Registrar @Titulo.ToLower()
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Tipo { get; set; } = "ENTRADA";
+
+    private Movimiento model = new();
+    private List<Almacen> almacenes = new();
+    private List<ProductoStock> productos = new();
+    private List<Linea> lineas = new();
+    private int productoSeleccionadoId;
+    private decimal cantidad = 1;
+    private bool loading = true;
+    private bool guardando;
+    private bool accesoDenegado;
+    private string? error;
+    private string? avisoProductos;
+
+    private bool EsEntrada => Tipo.Equals("ENTRADA", StringComparison.OrdinalIgnoreCase);
+    private bool EsSalida => Tipo.Equals("SALIDA", StringComparison.OrdinalIgnoreCase);
+    private bool EsTraslado => Tipo.Equals("TRASLADO", StringComparison.OrdinalIgnoreCase);
+
+    private string Titulo => EsEntrada ? "Nueva entrada" : EsSalida ? "Nueva salida" : "Nuevo traslado";
+    private string Icono => EsEntrada ? "bi-box-arrow-in-down" : EsSalida ? "bi-box-arrow-up" : "bi-arrow-left-right";
+    private string BotonColor => EsEntrada ? "success" : EsSalida ? "danger" : "info";
+
+    private decimal Total => lineas.Sum(l => l.Subtotal);
+
+    private ProductoStock? ProductoActual =>
+        productos.FirstOrDefault(p => p.ProductoId == productoSeleccionadoId);
+
+    private decimal PrecioSugerido => ProductoActual is null ? 0 : CalcularPrecio(ProductoActual);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        if (EsTraslado && !auth.User.IsInRole("Admin") && !auth.User.IsInRole("Gerente"))
+        {
+            accesoDenegado = true;
+            loading = false;
+            return;
+        }
+
+        model = new Movimiento
+        {
+            Tipo = EsEntrada ? "ENTRADA" : EsSalida ? "SALIDA" : "TRASLADO",
+            FechaMovimiento = DateTime.Now,
+            MotivoSalida = EsSalida ? "VENTA" : null
+        };
+
+        var result = await AlmacenService.GetAlmacenesAsync();
+        almacenes = (result.Data ?? new()).Where(a => a.Activo).ToList();
+        loading = false;
+    }
+
+    private async Task OnAlmacenChanged()
+    {
+        lineas.Clear();
+        productos = new();
+        productoSeleccionadoId = 0;
+        avisoProductos = null;
+
+        if (model.AlmacenOrigenId <= 0)
+            return;
+
+        if (EsEntrada)
+        {
+            // En una entrada se puede agregar cualquier producto activo, aunque aún no tenga stock.
+            var result = await ProductoService.GetProductosAsync();
+            productos = (result.Data ?? new())
+                .Where(p => p.Activo)
+                .Select(p => new ProductoStock
+                {
+                    ProductoId = p.Id,
+                    Codigo = p.Codigo,
+                    Nombre = p.Nombre,
+                    PrecioCosto = p.PrecioCosto,
+                    PrecioVentaMinorista = p.PrecioVentaMinorista,
+                    PrecioVentaMayorista = p.PrecioVentaMayorista,
+                    StockActual = p.StockTotal,
+                    UnidadAbreviatura = p.UnidadMedidaAbreviatura,
+                    CategoriaNombre = p.CategoriaNombre
+                })
+                .ToList();
+        }
+        else
+        {
+            var result = await MovimientoService.GetProductosPorAlmacenAsync(model.AlmacenOrigenId);
+            productos = result.Data ?? new();
+            if (!result.Success)
+                avisoProductos = result.Error ?? "El almacén no tiene productos con stock.";
+        }
+    }
+
+    private void AgregarLinea()
+    {
+        error = null;
+
+        var producto = ProductoActual;
+        if (producto is null)
+        {
+            error = "Seleccione un producto.";
+            return;
+        }
+
+        if (cantidad <= 0)
+        {
+            error = "La cantidad debe ser mayor a 0.";
+            return;
+        }
+
+        var existente = lineas.FirstOrDefault(l => l.Producto.ProductoId == producto.ProductoId);
+        var cantidadTotal = cantidad + (existente?.Cantidad ?? 0);
+
+        if ((EsSalida || EsTraslado) && cantidadTotal > producto.StockActual)
+        {
+            error = $"Stock insuficiente para {producto.Nombre}. Disponible: {producto.StockActual}.";
+            return;
+        }
+
+        var precio = CalcularPrecio(producto);
+
+        if (existente is not null)
+        {
+            existente.Cantidad = cantidadTotal;
+            existente.Precio = precio;
+        }
+        else
+        {
+            lineas.Add(new Linea
+            {
+                Producto = producto,
+                Cantidad = cantidad,
+                Precio = precio
+            });
+        }
+
+        productoSeleccionadoId = 0;
+        cantidad = 1;
+    }
+
+    private void QuitarLinea(Linea linea)
+    {
+        lineas.Remove(linea);
+    }
+
+    private decimal CalcularPrecio(ProductoStock producto)
+    {
+        if (EsEntrada)
+            return producto.PrecioCosto ?? 0;
+
+        if (EsSalida && model.MotivoSalida == "VENTA")
+            return producto.PrecioVentaMinorista;
+
+        return producto.PrecioCosto ?? producto.PrecioVentaMinorista;
+    }
+
+    private async Task Guardar()
+    {
+        error = null;
+
+        if (string.IsNullOrWhiteSpace(model.NumeroDocumento))
+        {
+            error = "Ingrese el número de documento.";
+            return;
+        }
+
+        if (model.AlmacenOrigenId <= 0)
+        {
+            error = "Seleccione el almacén de origen.";
+            return;
+        }
+
+        if (EsTraslado && (!model.AlmacenDestinoId.HasValue || model.AlmacenDestinoId == model.AlmacenOrigenId))
+        {
+            error = "Seleccione un almacén de destino distinto al de origen.";
+            return;
+        }
+
+        if (lineas.Count == 0)
+        {
+            error = "Agregue al menos un producto al movimiento.";
+            return;
+        }
+
+        var dto = new Movimiento
+        {
+            Tipo = model.Tipo,
+            NumeroDocumento = model.NumeroDocumento,
+            FechaMovimiento = model.FechaMovimiento,
+            Observacion = model.Observacion,
+            MotivoSalida = model.MotivoSalida,
+            AlmacenOrigenId = model.AlmacenOrigenId,
+            AlmacenDestinoId = EsTraslado ? model.AlmacenDestinoId : null,
+            Detalles = lineas.Select(l => new InventarioWeb.BlazorApp.Models.MovimientoDetalle
+            {
+                ProductoId = l.Producto.ProductoId,
+                Cantidad = l.Cantidad,
+                PrecioUnitario = l.Precio
+            }).ToList()
+        };
+
+        guardando = true;
+        var result = await MovimientoService.CreateMovimientoAsync(dto);
+        guardando = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudo registrar el movimiento.";
+            return;
+        }
+
+        Toast.Success(result.Message ?? "Movimiento registrado.");
+        var id = result.Data?.Id ?? 0;
+        Navigation.NavigateTo(id > 0 ? $"/movimientos/{id}" : "/movimientos");
+    }
+
+    private class Linea
+    {
+        public ProductoStock Producto { get; set; } = default!;
+        public decimal Cantidad { get; set; }
+        public decimal Precio { get; set; }
+        public decimal Subtotal => Cantidad * Precio;
+    }
+}

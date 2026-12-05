@@ -374,7 +374,6 @@ public class MovimientoService : IMovimientoService
                 return Result<PrecioProductoDto>.Failure("Producto no encontrado");
 
             decimal precio = 0;
-            string mensaje = "";
 
             switch (tipo)
             {
@@ -393,12 +392,10 @@ public class MovimientoService : IMovimientoService
                     if (tipoPrecio == "MAYORISTA" && producto.PrecioVentaMayorista.HasValue && producto.PrecioVentaMayorista > 0)
                     {
                         precio = producto.PrecioVentaMayorista.Value;
-                        mensaje = "Precio mayorista aplicado";
                     }
                     else if (tipoPrecio == "MAYORISTA" && (!producto.PrecioVentaMayorista.HasValue || producto.PrecioVentaMayorista <= 0))
                     {
                         precio = producto.PrecioVentaMinorista;
-                        mensaje = "No tiene precio mayorista. Se aplica precio minorista.";
                     }
                     else
                     {
@@ -414,7 +411,6 @@ public class MovimientoService : IMovimientoService
                     else
                     {
                         precio = producto.PrecioVentaMinorista;
-                        mensaje = "Sin costo definido. Se usa precio minorista.";
                     }
                     break;
 

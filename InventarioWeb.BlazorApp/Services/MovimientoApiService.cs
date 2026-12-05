@@ -1,25 +1,46 @@
 ﻿using InventarioWeb.BlazorApp.Models;
-using System.Net.Http.Json;
 
-namespace InventarioWeb.Blazor.Services;
+namespace InventarioWeb.BlazorApp.Services;
 
 public interface IMovimientoApiService
 {
-    Task<List<Movimiento>> GetMovimientosAsync();
+    Task<ApiResponse<List<Movimiento>>> GetMovimientosAsync(string tipo = "TODOS", DateTime? desde = null, DateTime? hasta = null);
+    Task<ApiResponse<Movimiento>> GetMovimientoByIdAsync(int id);
+    Task<ApiResponse<Movimiento>> CreateMovimientoAsync(Movimiento movimiento);
+    Task<ApiResponse<List<ProductoStock>>> GetProductosPorAlmacenAsync(int almacenId);
+    Task<ApiResponse<PrecioProducto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA");
 }
 
 public class MovimientoApiService : IMovimientoApiService
 {
-    private readonly HttpClient _httpClient;
+    private readonly ApiClient _api;
 
-    public MovimientoApiService(HttpClient httpClient)
+    public MovimientoApiService(ApiClient api)
     {
-        _httpClient = httpClient;
+        _api = api;
     }
 
-    public async Task<List<Movimiento>> GetMovimientosAsync()
+    public Task<ApiResponse<List<Movimiento>>> GetMovimientosAsync(string tipo = "TODOS", DateTime? desde = null, DateTime? hasta = null)
     {
-        var response = await _httpClient.GetFromJsonAsync<ApiResponse<List<Movimiento>>>("api/movimientos");
-        return response?.Data ?? new List<Movimiento>();
+        var url = $"api/movimientos?tipo={Uri.EscapeDataString(tipo)}";
+        if (desde.HasValue)
+            url += $"&desde={desde.Value:yyyy-MM-dd}";
+        if (hasta.HasValue)
+            url += $"&hasta={hasta.Value:yyyy-MM-dd}";
+
+        return _api.GetAsync<List<Movimiento>>(url);
     }
+
+    public Task<ApiResponse<Movimiento>> GetMovimientoByIdAsync(int id) =>
+        _api.GetAsync<Movimiento>($"api/movimientos/{id}");
+
+    public Task<ApiResponse<Movimiento>> CreateMovimientoAsync(Movimiento movimiento) =>
+        _api.PostAsync<Movimiento>("api/movimientos", movimiento);
+
+    public Task<ApiResponse<List<ProductoStock>>> GetProductosPorAlmacenAsync(int almacenId) =>
+        _api.GetAsync<List<ProductoStock>>($"api/movimientos/productos-por-almacen?almacenId={almacenId}");
+
+    public Task<ApiResponse<PrecioProducto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA") =>
+        _api.GetAsync<PrecioProducto>(
+            $"api/movimientos/precio-producto?productoId={productoId}&tipo={Uri.EscapeDataString(tipo)}&tipoPrecio={Uri.EscapeDataString(tipoPrecio)}");
 }

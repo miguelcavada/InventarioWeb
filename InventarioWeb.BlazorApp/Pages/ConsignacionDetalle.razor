@@ -1,0 +1,249 @@
+﻿@page "/consignaciones/{Id:int}"
+@attribute [Authorize(Roles = "Admin,Gerente,Operador")]
+@inject IConsignacionApiService ConsignacionService
+@inject ToastService Toast
+
+<PageTitle>Consignación @Id - Inventario</PageTitle>
+
+@if (loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else if (consignacion is null)
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+    <a class="btn btn-outline-secondary" href="consignaciones"><i class="bi bi-arrow-left"></i> Volver</a>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="page-title">
+                <i class="bi bi-box-arrow-right"></i> Consignación <code>@consignacion.NumeroConsignacion</code>
+            </h1>
+            <small class="text-muted">
+                @consignacion.FechaEntrega.ToString("dd/MM/yyyy") · @consignacion.VendedorNombre
+            </small>
+        </div>
+        <a class="btn btn-outline-secondary" href="consignaciones"><i class="bi bi-arrow-left"></i> Volver</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(accionError))
+    {
+        <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @accionError</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(accionOk))
+    {
+        <div class="alert alert-success"><i class="bi bi-check-circle"></i> @accionOk</div>
+    }
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-2">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Estado</div>
+                <span class="badge @BadgeEstado(consignacion.Estado)">@consignacion.Estado</span>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Almacén</div>
+                <div class="fw-semibold">@(consignacion.AlmacenOrigenNombre ?? "-")</div>
+            </div></div>
+        </div>
+        <div class="col-md-2">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Vendidos</div>
+                <div class="h4 mb-0 text-success">@consignacion.TotalVendidos</div>
+            </div></div>
+        </div>
+        <div class="col-md-2">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Devueltos</div>
+                <div class="h4 mb-0 text-warning">@consignacion.TotalDevueltos</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 bg-dark text-white"><div class="card-body">
+                <div class="text-uppercase small opacity-75">Valor consignado</div>
+                <div class="h3 mb-0">@consignacion.TotalValor.ToString("C2")</div>
+            </div></div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(consignacion.Observaciones))
+    {
+        <div class="alert alert-light border"><i class="bi bi-chat-left-text"></i> @consignacion.Observaciones</div>
+    }
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-list-check"></i> Productos</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-center">Entregado</th>
+                        <th class="text-center">Vendido</th>
+                        <th class="text-center">Devuelto</th>
+                        <th class="text-center">Pendiente</th>
+                        <th class="text-end">Vendido ($)</th>
+                        <th style="min-width: 320px;">Registrar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (consignacion.Detalles.Count == 0)
+                    {
+                        <tr><td colspan="9" class="text-center text-muted py-4">Sin productos</td></tr>
+                    }
+                    @foreach (var d in consignacion.Detalles)
+                    {
+                        <tr>
+                            <td><code>@d.ProductoCodigo</code></td>
+                            <td>@d.ProductoNombre</td>
+                            <td class="text-end">@d.PrecioUnitario.ToString("C2")</td>
+                            <td class="text-center">@d.CantidadEntregada</td>
+                            <td class="text-center text-success">@d.CantidadVendida</td>
+                            <td class="text-center text-warning">@d.CantidadDevuelta</td>
+                            <td class="text-center">
+                                <span class="badge @(d.Pendiente == 0 ? "bg-success" : "bg-secondary")">@d.Pendiente</span>
+                            </td>
+                            <td class="text-end">@d.SubtotalVendido.ToString("C2")</td>
+                            <td>
+                                @if (d.Pendiente > 0)
+                                {
+                                    <div class="d-flex gap-1">
+                                        <input type="number" class="form-control form-control-sm" min="1" max="@d.Pendiente"
+                                               @bind="ventas[d.Id]" style="width: 70px;" title="Cantidad a vender" />
+                                        <button class="btn btn-sm btn-success" @onclick="() => RegistrarVenta(d)" disabled="@procesando">
+                                            <i class="bi bi-cart-check"></i> Vender
+                                        </button>
+                                        <input type="number" class="form-control form-control-sm" min="1" max="@d.Pendiente"
+                                               @bind="devoluciones[d.Id]" style="width: 70px;" title="Cantidad a devolver" />
+                                        <button class="btn btn-sm btn-outline-warning" @onclick="() => RegistrarDevolucion(d)" disabled="@procesando">
+                                            <i class="bi bi-arrow-return-left"></i> Devolver
+                                        </button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Completado</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Consignacion? consignacion;
+    private readonly Dictionary<int, int> ventas = new();
+    private readonly Dictionary<int, int> devoluciones = new();
+    private bool loading = true;
+    private bool procesando;
+    private string? error;
+    private string? accionError;
+    private string? accionOk;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        var result = await ConsignacionService.GetConsignacionByIdAsync(Id);
+        loading = false;
+
+        if (!result.Success || result.Data is null)
+        {
+            error = result.Error ?? "Consignación no encontrada.";
+            return;
+        }
+
+        consignacion = result.Data;
+        ventas.Clear();
+        devoluciones.Clear();
+        foreach (var d in consignacion.Detalles)
+        {
+            ventas[d.Id] = 1;
+            devoluciones[d.Id] = 1;
+        }
+    }
+
+    private async Task RegistrarVenta(InventarioWeb.BlazorApp.Models.ConsignacionDetalle detalle)
+    {
+        accionError = null;
+        accionOk = null;
+
+        var cantidad = ventas.TryGetValue(detalle.Id, out var v) ? v : 1;
+        if (cantidad <= 0 || cantidad > detalle.Pendiente)
+        {
+            accionError = $"La cantidad a vender debe estar entre 1 y {detalle.Pendiente}.";
+            return;
+        }
+
+        procesando = true;
+        var result = await ConsignacionService.RegistrarVentaAsync(new RegistrarVentaRequest
+        {
+            ConsignacionDetalleId = detalle.Id,
+            CantidadVendida = cantidad
+        });
+        procesando = false;
+
+        if (!result.Success)
+        {
+            accionError = result.Error ?? "No se pudo registrar la venta.";
+            return;
+        }
+
+        accionOk = result.Message ?? "Venta registrada.";
+        Toast.Success(accionOk);
+        await Cargar();
+    }
+
+    private async Task RegistrarDevolucion(InventarioWeb.BlazorApp.Models.ConsignacionDetalle detalle)
+    {
+        accionError = null;
+        accionOk = null;
+
+        var cantidad = devoluciones.TryGetValue(detalle.Id, out var d) ? d : 1;
+        if (cantidad <= 0 || cantidad > detalle.Pendiente)
+        {
+            accionError = $"La cantidad a devolver debe estar entre 1 y {detalle.Pendiente}.";
+            return;
+        }
+
+        procesando = true;
+        var result = await ConsignacionService.RegistrarDevolucionAsync(new RegistrarDevolucionRequest
+        {
+            ConsignacionDetalleId = detalle.Id,
+            CantidadDevuelta = cantidad
+        });
+        procesando = false;
+
+        if (!result.Success)
+        {
+            accionError = result.Error ?? "No se pudo registrar la devolución.";
+            return;
+        }
+
+        accionOk = result.Message ?? "Devolución registrada.";
+        Toast.Success(accionOk);
+        await Cargar();
+    }
+
+    private static string BadgeEstado(string estado) => estado switch
+    {
+        "COMPLETADA" => "bg-success",
+        "PARCIAL" => "bg-warning text-dark",
+        "PENDIENTE" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+}

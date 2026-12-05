@@ -21,9 +21,10 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("BlazorPolicy", policy =>
     {
-        policy.WithOrigins("https://localhost:7033", "http://localhost:5149") // URL de Blazor
+        policy.WithOrigins("http://localhost:5215", "https://localhost:5215") // URL de BlazorApp
               .AllowAnyMethod()
               .AllowAnyHeader()
+              .WithExposedHeaders("Content-Disposition")
               .AllowCredentials();
     });
 
@@ -32,13 +33,14 @@ builder.Services.AddCors(options =>
     {
         policy.AllowAnyOrigin()
               .AllowAnyMethod()
-              .AllowAnyHeader();
+              .AllowAnyHeader()
+              .WithExposedHeaders("Content-Disposition");
     });
 });
 
 // ===== BASE DE DATOS MYSQL =====
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-var serverVersion = new MariaDbServerVersion(ServerVersion.AutoDetect(connectionString)); // Cambia seg�n tu versi�n de MySQL
+var serverVersion = ServerVersion.AutoDetect(connectionString); // Cambia seg�n tu versi�n de MySQL
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(connectionString, serverVersion, mySqlOptions =>
@@ -50,6 +52,23 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         );
     })
 );
+
+// ===== IDENTITY =====
+// IMPORTANTE: AddIdentity debe registrarse ANTES de AddAuthentication/AddJwtBearer.
+// AddIdentity configura por defecto los esquemas de cookie (Identity.Application);
+// si se registra después, sobrescribe el esquema Bearer y los endpoints [Authorize]
+// dejan de aceptar el token JWT.
+builder.Services.AddIdentity<InventarioWeb.Core.Entities.ApplicationUser, InventarioWeb.Core.Entities.ApplicationRole>(options =>
+{
+    options.Password.RequiredLength = 6;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<AppDbContext>()
+.AddDefaultTokenProviders();
 
 // ===== JWT =====
 var jwtKey = builder.Configuration["Jwt:Key"] ?? "ClaveSuperSecreta12345678901234567890Minimo32Caracteres";
@@ -68,6 +87,7 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
+        ClockSkew = TimeSpan.Zero,
         ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "InventarioAPI",
         ValidAudience = builder.Configuration["Jwt:Audience"] ?? "InventarioApp",
         IssuerSigningKey = new SymmetricSecurityKey(key)
@@ -123,23 +143,13 @@ builder.Services.AddScoped<IAlmacenService, AlmacenService>();
 builder.Services.AddScoped<IProveedorService, ProveedorService>();
 builder.Services.AddScoped<IUnidadMedidaService, UnidadMedidaService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IGraficoService, GraficoService>();
+builder.Services.AddScoped<IHistorialPrecioService, HistorialPrecioService>();
+builder.Services.AddScoped<IConversionService, ConversionService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IIdentitySeedService, IdentitySeedService>();
 builder.Services.AddScoped<IConversionLoaderService, ConversionLoaderService>();
-
-// Identity
-builder.Services.AddIdentity<InventarioWeb.Core.Entities.ApplicationUser, InventarioWeb.Core.Entities.ApplicationRole>(options =>
-{
-    options.Password.RequiredLength = 6;
-    options.Password.RequireDigit = true;
-    options.Password.RequireLowercase = true;
-    options.Password.RequireUppercase = true;
-    options.Password.RequireNonAlphanumeric = false;
-    options.User.RequireUniqueEmail = true;
-})
-.AddEntityFrameworkStores<AppDbContext>()
-.AddDefaultTokenProviders();
 
 var app = builder.Build();
 
@@ -161,6 +171,13 @@ if (app.Environment.IsDevelopment())
 }
 
 // ===== MIDDLEWARE =====
+// En desarrollo el cliente Blazor consume la API por HTTP; redirigir a HTTPS
+// rompe las llamadas cuando no hay puerto HTTPS configurado.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -184,9 +201,11 @@ app.MapCategoriasEndpoints();
 app.MapProveedoresEndpoints();
 app.MapUnidadesMedidaEndpoints();
 app.MapDashboardEndpoints();
+app.MapGraficosEndpoints();
+app.MapHistorialPreciosEndpoints();
+app.MapConversionesEndpoints();
+app.MapUsuariosEndpoints();
 app.MapReportesEndpoints();
-
-app.UseHttpsRedirection();
 
 //var summaries = new[]
 //{

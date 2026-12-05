@@ -1,0 +1,43 @@
+﻿@inject NavigationManager Navigation
+@inject AuthApiService Auth
+
+<AuthorizeView>
+    <Authorized>
+        <div class="d-flex align-items-center gap-3">
+            <div class="text-end d-none d-sm-block">
+                <div class="fw-semibold lh-1">@context.User.Identity?.Name</div>
+                <small class="text-muted">@RolActual(context.User)</small>
+            </div>
+            <span class="user-avatar">@Inicial(context.User)</span>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="Logout">
+                <i class="bi bi-box-arrow-right"></i> Salir
+            </button>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <a class="btn btn-sm btn-primary" href="login">Iniciar sesión</a>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private async Task Logout()
+    {
+        await Auth.LogoutAsync();
+        Navigation.NavigateTo("/login", replace: true);
+    }
+
+    private static string RolActual(System.Security.Claims.ClaimsPrincipal user)
+    {
+        if (user.IsInRole("Admin")) return "Administrador";
+        if (user.IsInRole("Gerente")) return "Gerente";
+        if (user.IsInRole("Operador")) return "Operador";
+        if (user.IsInRole("Consulta")) return "Consulta";
+        return "Sin rol";
+    }
+
+    private static string Inicial(System.Security.Claims.ClaimsPrincipal user)
+    {
+        var name = user.Identity?.Name;
+        return string.IsNullOrWhiteSpace(name) ? "?" : name[..1].ToUpperInvariant();
+    }
+}

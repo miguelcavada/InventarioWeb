@@ -30,7 +30,9 @@ public static class AuthEndpoints
                 });
             }
 
-            return Results.Unauthorized();
+            return Results.Json(
+                new { success = false, message = result.Mensaje },
+                statusCode: StatusCodes.Status401Unauthorized);
         })
         .AllowAnonymous()
         .WithName("Login")

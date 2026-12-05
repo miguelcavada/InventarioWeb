@@ -1,0 +1,136 @@
+﻿@page "/almacenes/nuevo"
+@page "/almacenes/{Id:int}/editar"
+@attribute [Authorize(Roles = "Admin,Gerente")]
+@inject IAlmacenApiService AlmacenService
+@inject ToastService Toast
+@inject NavigationManager Navigation
+
+<PageTitle>@(EsEdicion ? "Editar almacén" : "Nuevo almacén") - Inventario</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-title">
+            <i class="bi @(EsEdicion ? "bi-pencil-square" : "bi-plus-circle")"></i>
+            @(EsEdicion ? "Editar almacén" : "Nuevo almacén")
+        </h1>
+        <small class="text-muted">Datos generales del almacén</small>
+    </div>
+    <a class="btn btn-outline-secondary" href="almacenes"><i class="bi bi-arrow-left"></i> Volver</a>
+</div>
+
+@if (loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <EditForm Model="model" OnValidSubmit="Guardar">
+                <DataAnnotationsValidator />
+                @if (!string.IsNullOrWhiteSpace(error))
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre <span class="text-danger">*</span></label>
+                        <InputText @bind-Value="model.Nombre" class="form-control" />
+                        <ValidationMessage For="() => model.Nombre" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Código</label>
+                        <InputText @bind-Value="model.Codigo" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Tipo <span class="text-danger">*</span></label>
+                        <InputSelect @bind-Value="model.Tipo" class="form-select">
+                            <option value="ALMACEN">Almacén</option>
+                            <option value="TIENDA">Tienda</option>
+                            <option value="DEPOSITO">Depósito</option>
+                            <option value="SUCURSAL">Sucursal</option>
+                        </InputSelect>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Encargado</label>
+                        <InputText @bind-Value="model.Encargado" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Teléfono</label>
+                        <InputText @bind-Value="model.Telefono" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Dirección</label>
+                        <InputText @bind-Value="model.Direccion" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Descripción</label>
+                        <InputTextArea @bind-Value="model.Descripcion" class="form-control" rows="2" />
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a class="btn btn-outline-secondary" href="almacenes"><i class="bi bi-arrow-left"></i> Volver</a>
+                    <button type="submit" class="btn btn-primary" disabled="@saving">
+                        @if (saving)
+                        {
+                            <span class="spinner-border spinner-border-sm me-1"></span>
+                        }
+                        <i class="bi bi-save"></i> Guardar
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private Almacen model = new();
+    private bool loading = true;
+    private bool saving;
+    private string? error;
+
+    private bool EsEdicion => Id.HasValue;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (EsEdicion)
+        {
+            var result = await AlmacenService.GetAlmacenByIdAsync(Id!.Value);
+            if (!result.Success || result.Data is null)
+            {
+                error = result.Error ?? "Almacén no encontrado.";
+                loading = false;
+                return;
+            }
+
+            model = result.Data;
+        }
+
+        loading = false;
+    }
+
+    private async Task Guardar()
+    {
+        saving = true;
+        error = null;
+
+        var result = EsEdicion
+            ? await AlmacenService.UpdateAlmacenAsync(Id!.Value, model)
+            : await AlmacenService.CreateAlmacenAsync(model);
+
+        saving = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudo guardar el almacén.";
+            return;
+        }
+
+        Toast.Success(result.Message ?? "Almacén guardado.");
+        Navigation.NavigateTo("/almacenes");
+    }
+}

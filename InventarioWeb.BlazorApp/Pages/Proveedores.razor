@@ -1,0 +1,246 @@
+﻿@page "/proveedores"
+@attribute [Authorize]
+@implements IDisposable
+@inject IProveedorApiService ProveedorService
+@inject ToastService Toast
+@inject IJSRuntime JS
+
+<PageTitle>Proveedores - Inventario</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="page-title"><i class="bi bi-truck"></i> Proveedores</h1>
+        <small class="text-muted">@proveedores.Count proveedor(es)</small>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <input type="text" class="form-control" placeholder="Buscar proveedor..." value="@buscar"
+               @oninput="OnBuscarInput" style="min-width: 220px;" />
+        <AuthorizeView Roles="Admin,Gerente">
+            <button class="btn btn-primary text-nowrap" @onclick="Nuevo">
+                <i class="bi bi-plus-lg"></i> Nuevo proveedor
+            </button>
+        </AuthorizeView>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+}
+
+@if (mostrandoForm)
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            <i class="bi @(editando ? "bi-pencil" : "bi-plus-circle")"></i>
+            @(editando ? "Editar proveedor" : "Nuevo proveedor")
+        </div>
+        <div class="card-body">
+            <EditForm Model="form" OnValidSubmit="Guardar">
+                <DataAnnotationsValidator />
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label">Nombre <span class="text-danger">*</span></label>
+                        <InputText @bind-Value="form.Nombre" class="form-control" />
+                        <ValidationMessage For="() => form.Nombre" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">RUC</label>
+                        <InputText @bind-Value="form.RUC" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Teléfono</label>
+                        <InputText @bind-Value="form.Telefono" class="form-control" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Dirección</label>
+                        <InputText @bind-Value="form.Direccion" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Correo</label>
+                        <InputText @bind-Value="form.Email" class="form-control" type="email" />
+                        <ValidationMessage For="() => form.Email" />
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary w-100" disabled="@saving">
+                            <i class="bi bi-save"></i> Guardar
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" @onclick="Cancelar">Cancelar</button>
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Nombre</th>
+                    <th>RUC</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Dirección</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (loading)
+                {
+                    <tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
+                }
+                else if (proveedores.Count == 0)
+                {
+                    <tr><td colspan="6"><div class="empty-state"><i class="bi bi-truck"></i>No hay proveedores registrados.</div></td></tr>
+                }
+                @foreach (var p in proveedores)
+                {
+                    <tr>
+                        <td class="fw-semibold">@p.Nombre</td>
+                        <td><code>@(p.RUC ?? "-")</code></td>
+                        <td>@(p.Telefono ?? "-")</td>
+                        <td>@(p.Email ?? "-")</td>
+                        <td class="text-muted">@(p.Direccion ?? "-")</td>
+                        <td class="text-end text-nowrap">
+                            <AuthorizeView Roles="Admin,Gerente">
+                                <button class="btn btn-sm btn-outline-primary" @onclick="() => Editar(p)" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            </AuthorizeView>
+                            <AuthorizeView Roles="Admin">
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => Eliminar(p)" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </AuthorizeView>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<Proveedor> proveedores = new();
+    private Proveedor form = new();
+    private bool loading = true;
+    private bool saving;
+    private bool mostrandoForm;
+    private bool editando;
+    private string buscar = string.Empty;
+    private string? error;
+    private System.Threading.Timer? debounce;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        loading = true;
+        var result = await ProveedorService.GetProveedoresAsync(buscar);
+        loading = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudieron cargar los proveedores.";
+            return;
+        }
+
+        error = null;
+        proveedores = result.Data ?? new();
+    }
+
+    private void OnBuscarInput(ChangeEventArgs e)
+    {
+        buscar = e.Value?.ToString() ?? string.Empty;
+        debounce?.Dispose();
+        debounce = new System.Threading.Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await Cargar();
+                StateHasChanged();
+            });
+        }, null, 400, Timeout.Infinite);
+    }
+
+    private void Nuevo()
+    {
+        form = new Proveedor();
+        editando = false;
+        mostrandoForm = true;
+        error = null;
+    }
+
+    private void Editar(Proveedor proveedor)
+    {
+        form = new Proveedor
+        {
+            Id = proveedor.Id,
+            Nombre = proveedor.Nombre,
+            RUC = proveedor.RUC,
+            Direccion = proveedor.Direccion,
+            Telefono = proveedor.Telefono,
+            Email = proveedor.Email,
+            Activo = proveedor.Activo
+        };
+        editando = true;
+        mostrandoForm = true;
+        error = null;
+    }
+
+    private void Cancelar()
+    {
+        mostrandoForm = false;
+        form = new Proveedor();
+        error = null;
+    }
+
+    private async Task Guardar()
+    {
+        saving = true;
+        error = null;
+
+        var result = editando
+            ? await ProveedorService.UpdateProveedorAsync(form.Id, form)
+            : await ProveedorService.CreateProveedorAsync(form);
+
+        saving = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudo guardar el proveedor.";
+            return;
+        }
+
+        Toast.Success(result.Message ?? "Proveedor guardado.");
+        mostrandoForm = false;
+        form = new Proveedor();
+        await Cargar();
+    }
+
+    private async Task Eliminar(Proveedor proveedor)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", $"¿Eliminar el proveedor \"{proveedor.Nombre}\"?"))
+            return;
+
+        var result = await ProveedorService.DeleteProveedorAsync(proveedor.Id);
+        if (!result.Success)
+        {
+            Toast.Error(result.Error ?? "No se pudo eliminar el proveedor.");
+            return;
+        }
+
+        Toast.Success(result.Message ?? "Proveedor eliminado.");
+        await Cargar();
+    }
+
+    public void Dispose()
+    {
+        debounce?.Dispose();
+    }
+}

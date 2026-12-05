@@ -1,11 +1,18 @@
 ﻿@page "/"
-@using InventarioWeb.BlazorApp.Models
-@using InventarioWeb.BlazorApp.Services
+@attribute [Authorize]
 @inject IDashboardApiService DashboardService
 
 <PageTitle>Dashboard - Inventario</PageTitle>
 
-<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-title"><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        <small class="text-muted">Resumen general del inventario</small>
+    </div>
+    <a class="btn btn-outline-primary" href="productos">
+        <i class="bi bi-box-seam"></i> Ver productos
+    </a>
+</div>
 
 @if (loading)
 {
@@ -14,65 +21,172 @@
         <p class="mt-2">Cargando datos...</p>
     </div>
 }
-else if (dashboard != null)
+else if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+}
+else if (dashboard is not null)
 {
     <div class="row g-3">
-        <div class="col-md-3">
-            <div class="card text-white bg-primary">
-                <div class="card-body text-center">
-                    <i class="bi bi-box-seam display-4"></i>
-                    <h5 class="mt-2">Productos</h5>
-                    <h2>@dashboard.TotalProductos</h2>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-uppercase small opacity-75">Productos activos</div>
+                            <div class="display-6 fw-bold">@dashboard.TotalProductos</div>
+                        </div>
+                        <i class="bi bi-box-seam display-5 opacity-50"></i>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-success">
-                <div class="card-body text-center">
-                    <i class="bi bi-box-arrow-in-down display-4"></i>
-                    <h5 class="mt-2">Entradas</h5>
-                    <h2>@dashboard.TotalEntradas</h2>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card bg-warning text-dark h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-uppercase small opacity-75">Stock bajo</div>
+                            <div class="display-6 fw-bold">@dashboard.StockBajo</div>
+                        </div>
+                        <i class="bi bi-exclamation-triangle display-5 opacity-50"></i>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-danger">
-                <div class="card-body text-center">
-                    <i class="bi bi-box-arrow-up display-4"></i>
-                    <h5 class="mt-2">Salidas</h5>
-                    <h2>@dashboard.TotalSalidas</h2>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-uppercase small opacity-75">Entradas</div>
+                            <div class="display-6 fw-bold">@dashboard.TotalEntradas</div>
+                        </div>
+                        <i class="bi bi-box-arrow-in-down display-5 opacity-50"></i>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-warning">
-                <div class="card-body text-center">
-                    <i class="bi bi-exclamation-triangle display-4"></i>
-                    <h5 class="mt-2">Stock Bajo</h5>
-                    <h2>@dashboard.StockBajo</h2>
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card bg-danger text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="text-uppercase small opacity-75">Salidas</div>
+                            <div class="display-6 fw-bold">@dashboard.TotalSalidas</div>
+                        </div>
+                        <i class="bi bi-box-arrow-up display-5 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase">Traslados</div>
+                    <div class="h2 mb-0">@dashboard.TotalTraslados</div>
+                    <i class="bi bi-arrow-left-right text-info"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase">Productos inactivos</div>
+                    <div class="h2 mb-0">@dashboard.ProductosInactivos</div>
+                    <i class="bi bi-slash-circle text-secondary"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase">Almacenes</div>
+                    <div class="h2 mb-0">@dashboard.TotalAlmacenes</div>
+                    <i class="bi bi-shop text-primary"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase">Valor del inventario</div>
+                    <div class="h2 mb-0 text-success">@dashboard.ValorInventario.ToString("C2")</div>
+                    <i class="bi bi-cash-stack text-success"></i>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-3 mt-2">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-dark text-white">
-                    <h5><i class="bi bi-cash-stack"></i> Valor del Inventario</h5>
+    <div class="row g-3 mt-1">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-clock-history"></i> Últimos movimientos</span>
+                    <a href="movimientos" class="btn btn-sm btn-outline-secondary">Ver todos</a>
                 </div>
-                <div class="card-body text-center">
-                    <h2 class="text-success">@dashboard.ValorInventario.ToString("C2")</h2>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Documento</th>
+                                <th>Fecha</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (dashboard.UltimosMovimientos.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">Sin movimientos registrados</td>
+                                </tr>
+                            }
+                            @foreach (var m in dashboard.UltimosMovimientos)
+                            {
+                                <tr>
+                                    <td><span class="badge @BadgeTipo(m.Tipo)">@m.Tipo</span></td>
+                                    <td>
+                                        <a href="@($"movimientos/{m.Id}")" class="text-decoration-none">
+                                            <code>@m.NumeroDocumento</code>
+                                        </a>
+                                    </td>
+                                    <td>@m.FechaMovimiento.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-end">@m.Total.ToString("C2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-info text-white">
-                    <h5><i class="bi bi-shop"></i> Almacenes</h5>
-                </div>
-                <div class="card-body text-center">
-                    <h2>@dashboard.TotalAlmacenes</h2>
+
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header"><i class="bi bi-bar-chart"></i> Productos por categoría</div>
+                <div class="card-body">
+                    @if (dashboard.ProductosPorCategoria.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Sin datos de categorías.</p>
+                    }
+                    else
+                    {
+                        var max = dashboard.ProductosPorCategoria.Max(c => c.Cantidad);
+                        @foreach (var c in dashboard.ProductosPorCategoria)
+                        {
+                            var pct = max == 0 ? 0 : (int)Math.Round(c.Cantidad * 100.0 / max);
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small">
+                                    <span class="fw-semibold">@c.CategoriaNombre</span>
+                                    <span>@c.Cantidad</span>
+                                </div>
+                                <div class="progress progress-thin">
+                                    <div class="progress-bar" role="progressbar" style="width:@(pct)%"></div>
+                                </div>
+                            </div>
+                        }
+                    }
                 </div>
             </div>
         </div>
@@ -82,20 +196,27 @@ else if (dashboard != null)
 @code {
     private DashboardData? dashboard;
     private bool loading = true;
+    private string? error;
 
     protected override async Task OnInitializedAsync()
     {
-        try
+        var result = await DashboardService.GetDashboardAsync();
+        loading = false;
+
+        if (!result.Success)
         {
-            dashboard = await DashboardService.GetDashboardAsync();
+            error = result.Error ?? "No se pudo cargar el dashboard.";
+            return;
         }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error: {ex.Message}");
-        }
-        finally
-        {
-            loading = false;
-        }
+
+        dashboard = result.Data ?? new DashboardData();
     }
+
+    private static string BadgeTipo(string tipo) => tipo switch
+    {
+        "ENTRADA" => "bg-success",
+        "SALIDA" => "bg-danger",
+        "TRASLADO" => "bg-info",
+        _ => "bg-secondary"
+    };
 }

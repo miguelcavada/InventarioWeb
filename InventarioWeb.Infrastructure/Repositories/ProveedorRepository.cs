@@ -42,8 +42,8 @@ namespace InventarioWeb.Infrastructure.Repositories
             return await _context.Proveedores
                 .Where(p => p.Activo &&
                            (p.Nombre.Contains(termino) ||
-                            p.RUC.Contains(termino) ||
-                            p.Email.Contains(termino)))
+                            (p.RUC != null && p.RUC.Contains(termino)) ||
+                            (p.Email != null && p.Email.Contains(termino))))
                 .OrderBy(p => p.Nombre)
                 .ToListAsync();
         }

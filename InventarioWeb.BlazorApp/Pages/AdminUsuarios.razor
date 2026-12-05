@@ -1,0 +1,450 @@
+@page "/admin/usuarios"
+@attribute [Authorize(Roles = "Admin")]
+@inject IUsuarioApiService UsuarioService
+@inject AuthenticationStateProvider AuthState
+@inject ToastService Toast
+@inject IJSRuntime JS
+
+<PageTitle>Gestión de usuarios - Inventario</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="page-title"><i class="bi bi-people"></i> Gestión de usuarios</h1>
+        <small class="text-muted">@usuarios.Count usuario(s) · @usuarios.Count(u => u.Activo) activo(s)</small>
+    </div>
+    <button class="btn btn-primary" @onclick="Nuevo">
+        <i class="bi bi-person-plus"></i> Nuevo usuario
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+}
+
+@if (modo is not null)
+{
+    <div class="card mb-3">
+        <div class="card-header">
+            @if (modo == "crear")
+            {
+                <span><i class="bi bi-person-plus"></i> Nuevo usuario</span>
+            }
+            else if (modo == "editar")
+            {
+                <span><i class="bi bi-pencil"></i> Editar usuario: @seleccionado?.NombreCompleto</span>
+            }
+            else
+            {
+                <span><i class="bi bi-key"></i> Cambiar contraseña: @seleccionado?.NombreCompleto</span>
+            }
+        </div>
+        <div class="card-body">
+            @if (modo == "crear")
+            {
+                <EditForm Model="nuevo" OnValidSubmit="Crear">
+                    <DataAnnotationsValidator />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Nombre completo <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="nuevo.NombreCompleto" class="form-control" placeholder="Nombre completo" />
+                            <ValidationMessage For="() => nuevo.NombreCompleto" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="nuevo.Email" type="email" class="form-control" placeholder="correo@ejemplo.com" />
+                            <ValidationMessage For="() => nuevo.Email" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Rol <span class="text-danger">*</span></label>
+                            <InputSelect @bind-Value="nuevo.Rol" class="form-select">
+                                @foreach (var r in roles)
+                                {
+                                    <option value="@r">@r</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => nuevo.Rol" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Contraseña <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="nuevo.Password" type="password" class="form-control" />
+                            <ValidationMessage For="() => nuevo.Password" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Confirmar contraseña <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="nuevo.ConfirmPassword" type="password" class="form-control" />
+                            <ValidationMessage For="() => nuevo.ConfirmPassword" />
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        La contraseña debe tener al menos 6 caracteres, una mayúscula, una minúscula y un número.
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="button" class="btn btn-outline-secondary" @onclick="Cancelar" disabled="@saving">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" disabled="@saving">
+                            @if (saving)
+                            {
+                                <span class="spinner-border spinner-border-sm"></span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-save"></i>
+                            }
+                            Crear usuario
+                        </button>
+                    </div>
+                </EditForm>
+            }
+            else if (modo == "editar")
+            {
+                <EditForm Model="edicion" OnValidSubmit="GuardarEdicion">
+                    <DataAnnotationsValidator />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Nombre completo <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="edicion.NombreCompleto" class="form-control" />
+                            <ValidationMessage For="() => edicion.NombreCompleto" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="edicion.Email" type="email" class="form-control" />
+                            <ValidationMessage For="() => edicion.Email" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Teléfono</label>
+                            <InputText @bind-Value="edicion.PhoneNumber" class="form-control" placeholder="Opcional" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Rol <span class="text-danger">*</span></label>
+                            <InputSelect @bind-Value="edicion.Rol" class="form-select">
+                                @foreach (var r in roles)
+                                {
+                                    <option value="@r">@r</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => edicion.Rol" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="button" class="btn btn-outline-secondary" @onclick="Cancelar" disabled="@saving">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" disabled="@saving">
+                            @if (saving)
+                            {
+                                <span class="spinner-border spinner-border-sm"></span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-save"></i>
+                            }
+                            Guardar cambios
+                        </button>
+                    </div>
+                </EditForm>
+            }
+            else
+            {
+                <EditForm Model="password" OnValidSubmit="GuardarPassword">
+                    <DataAnnotationsValidator />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Nueva contraseña <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="password.NewPassword" type="password" class="form-control" />
+                            <ValidationMessage For="() => password.NewPassword" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Confirmar contraseña <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="password.ConfirmPassword" type="password" class="form-control" />
+                            <ValidationMessage For="() => password.ConfirmPassword" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-3">
+                        <button type="button" class="btn btn-outline-secondary" @onclick="Cancelar" disabled="@saving">Cancelar</button>
+                        <button type="submit" class="btn btn-info" disabled="@saving">
+                            @if (saving)
+                            {
+                                <span class="spinner-border spinner-border-sm"></span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-key"></i>
+                            }
+                            Cambiar contraseña
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        </div>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body pb-0">
+        <div class="row g-2 mb-3">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input class="form-control" placeholder="Buscar por nombre, email o rol..."
+                           @bind="filtro" @bind:event="oninput" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Registro</th>
+                    <th>Último acceso</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (loading)
+                {
+                    <tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
+                }
+                else if (usuariosFiltrados.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="bi bi-people"></i>
+                                @(usuarios.Count == 0 ? "No hay usuarios registrados." : "No se encontraron usuarios con ese filtro.")
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @foreach (var u in usuariosFiltrados)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@u.NombreCompleto</div>
+                            <small class="text-muted">@u.Email</small>
+                        </td>
+                        <td><span class="badge @ClaseRol(u.Rol)">@u.Rol</span></td>
+                        <td>
+                            <span class="badge @(u.Activo ? "bg-success" : "bg-secondary")">
+                                @(u.Activo ? "Activo" : "Inactivo")
+                            </span>
+                        </td>
+                        <td><small>@u.FechaRegistro.ToString("dd/MM/yyyy")</small></td>
+                        <td><small>@(u.UltimoAcceso?.ToString("dd/MM/yyyy HH:mm") ?? "Nunca")</small></td>
+                        <td class="text-end text-nowrap">
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => Editar(u)" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-info" @onclick="() => CambiarPassword(u)" title="Cambiar contraseña">
+                                <i class="bi bi-key"></i>
+                            </button>
+                            @if (u.Email == usuarioActualEmail)
+                            {
+                                <button class="btn btn-sm btn-outline-secondary" disabled
+                                        title="No puede desactivar su propia cuenta">
+                                    <i class="bi bi-person-check"></i>
+                                </button>
+                            }
+                            else if (u.Activo)
+                            {
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => CambiarEstado(u, false)" title="Desactivar">
+                                    <i class="bi bi-person-x"></i>
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-sm btn-outline-success" @onclick="() => CambiarEstado(u, true)" title="Activar">
+                                    <i class="bi bi-person-check"></i>
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<Usuario> usuarios = new();
+    private List<string> roles = new();
+    private UsuarioCreateRequest nuevo = new();
+    private UsuarioUpdateRequest edicion = new();
+    private UsuarioPasswordRequest password = new();
+    private Usuario? seleccionado;
+    private string? modo;
+    private string? usuarioActualEmail;
+    private string filtro = string.Empty;
+    private bool loading = true;
+    private bool saving;
+    private string? error;
+
+    private List<Usuario> usuariosFiltrados =>
+        string.IsNullOrWhiteSpace(filtro)
+            ? usuarios
+            : usuarios.Where(u =>
+                u.NombreCompleto.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+                u.Email.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+                u.Rol.Contains(filtro, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        usuarioActualEmail = state.User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+
+        var rolesResult = await UsuarioService.GetRolesAsync();
+        if (rolesResult.Success)
+        {
+            roles = rolesResult.Data ?? new();
+        }
+
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        loading = true;
+        var result = await UsuarioService.GetUsuariosAsync();
+        loading = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudieron cargar los usuarios.";
+            return;
+        }
+
+        error = null;
+        usuarios = (result.Data ?? new()).OrderBy(u => u.NombreCompleto).ToList();
+    }
+
+    private void Nuevo()
+    {
+        nuevo = new UsuarioCreateRequest();
+        modo = "crear";
+        seleccionado = null;
+        error = null;
+    }
+
+    private void Editar(Usuario usuario)
+    {
+        seleccionado = usuario;
+        edicion = new UsuarioUpdateRequest
+        {
+            NombreCompleto = usuario.NombreCompleto,
+            Email = usuario.Email,
+            PhoneNumber = usuario.PhoneNumber,
+            Rol = usuario.Rol
+        };
+        modo = "editar";
+        error = null;
+    }
+
+    private void CambiarPassword(Usuario usuario)
+    {
+        seleccionado = usuario;
+        password = new UsuarioPasswordRequest();
+        modo = "password";
+        error = null;
+    }
+
+    private void Cancelar()
+    {
+        modo = null;
+        seleccionado = null;
+        error = null;
+    }
+
+    private async Task Crear()
+    {
+        saving = true;
+        error = null;
+
+        var result = await UsuarioService.CreateUsuarioAsync(nuevo);
+        saving = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudo crear el usuario.";
+            return;
+        }
+
+        Toast.Success(result.Message ?? "Usuario creado exitosamente.");
+        modo = null;
+        nuevo = new UsuarioCreateRequest();
+        await Cargar();
+    }
+
+    private async Task GuardarEdicion()
+    {
+        if (seleccionado is null) return;
+
+        saving = true;
+        error = null;
+
+        var result = await UsuarioService.UpdateUsuarioAsync(seleccionado.Id, edicion);
+        saving = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudo actualizar el usuario.";
+            return;
+        }
+
+        Toast.Success(result.Message ?? "Usuario actualizado exitosamente.");
+        modo = null;
+        seleccionado = null;
+        await Cargar();
+    }
+
+    private async Task GuardarPassword()
+    {
+        if (seleccionado is null) return;
+
+        saving = true;
+        error = null;
+
+        var result = await UsuarioService.CambiarPasswordAsync(seleccionado.Id, password);
+        saving = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudo cambiar la contraseña.";
+            return;
+        }
+
+        Toast.Success(result.Message ?? "Contraseña cambiada exitosamente.");
+        modo = null;
+        seleccionado = null;
+    }
+
+    private async Task CambiarEstado(Usuario usuario, bool activo)
+    {
+        var accion = activo ? "activar" : "desactivar";
+        if (!await JS.InvokeAsync<bool>("confirm", $"¿Desea {accion} al usuario \"{usuario.NombreCompleto}\"?"))
+            return;
+
+        var result = await UsuarioService.CambiarEstadoAsync(usuario.Id, activo);
+        if (!result.Success)
+        {
+            Toast.Error(result.Error ?? "No se pudo cambiar el estado del usuario.");
+            return;
+        }
+
+        Toast.Success(result.Message ?? $"Usuario {(activo ? "activado" : "desactivado")} exitosamente.");
+        await Cargar();
+    }
+
+    private static string ClaseRol(string rol) => rol switch
+    {
+        "Admin" => "bg-danger",
+        "Gerente" => "bg-warning text-dark",
+        "Operador" => "bg-info text-dark",
+        _ => "bg-secondary"
+    };
+}

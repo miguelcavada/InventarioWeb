@@ -1,32 +1,21 @@
 ﻿using InventarioWeb.BlazorApp.Models;
-using System.Net.Http.Json;
 
 namespace InventarioWeb.BlazorApp.Services;
 
 public interface IDashboardApiService
 {
-    Task<DashboardData?> GetDashboardAsync();
+    Task<ApiResponse<DashboardData>> GetDashboardAsync();
 }
 
 public class DashboardApiService : IDashboardApiService
 {
-    private readonly HttpClient _httpClient;
+    private readonly ApiClient _api;
 
-    public DashboardApiService(HttpClient httpClient)
+    public DashboardApiService(ApiClient api)
     {
-        _httpClient = httpClient;
+        _api = api;
     }
 
-    public async Task<DashboardData?> GetDashboardAsync()
-    {
-        try
-        {
-            var response = await _httpClient.GetFromJsonAsync<ApiResponse<DashboardData>>("api/dashboard");
-            return response?.Data;
-        }
-        catch
-        {
-            return new DashboardData();
-        }
-    }
+    public Task<ApiResponse<DashboardData>> GetDashboardAsync() =>
+        _api.GetAsync<DashboardData>("api/dashboard");
 }

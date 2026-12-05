@@ -24,6 +24,19 @@ public static class ConsignacionesEndpoints
         .WithName("GetConsignaciones")
         .WithDescription("Obtiene todas las consignaciones");
 
+        // GET: api/consignaciones/productos-por-almacen
+        api.MapGet("/productos-por-almacen", async (
+            [FromServices] IConsignacionService service,
+            [FromQuery] int almacenId) =>
+        {
+            var result = await service.GetProductosPorAlmacenAsync(almacenId);
+            return result.IsSuccess
+                ? Results.Ok(new { success = true, data = result.Data })
+                : Results.BadRequest(new { success = false, error = result.ErrorMessage });
+        })
+        .WithName("GetProductosPorAlmacenConsignacion")
+        .WithDescription("Obtiene los productos con stock de un almacén para consignaciones");
+
         // GET: api/consignaciones/{id}
         api.MapGet("/{id:int}", async (
             [FromServices] IConsignacionService service,

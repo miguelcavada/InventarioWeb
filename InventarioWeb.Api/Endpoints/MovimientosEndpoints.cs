@@ -28,6 +28,19 @@ public static class MovimientosEndpoints
         .WithName("GetMovimientos")
         .WithDescription("Obtiene movimientos con filtros opcionales");
 
+        // GET: api/movimientos/productos-por-almacen
+        api.MapGet("/productos-por-almacen", async (
+            [FromServices] IMovimientoService service,
+            [FromQuery] int almacenId) =>
+        {
+            var result = await service.GetProductosPorAlmacenAsync(almacenId);
+            return result.IsSuccess
+                ? Results.Ok(new { success = true, data = result.Data })
+                : Results.BadRequest(new { success = false, error = result.ErrorMessage });
+        })
+        .WithName("GetProductosPorAlmacenMovimiento")
+        .WithDescription("Obtiene los productos con stock de un almacén para movimientos");
+
         // GET: api/movimientos/{id}
         api.MapGet("/{id:int}", async (
             [FromServices] IMovimientoService service,

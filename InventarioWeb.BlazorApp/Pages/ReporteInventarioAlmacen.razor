@@ -1,0 +1,143 @@
+@page "/reportes/inventario-almacen/{Id:int}"
+@attribute [Authorize]
+@inject IReporteApiService ReporteService
+@inject DescargaService Descarga
+
+<PageTitle>Inventario actual - Inventario</PageTitle>
+
+@if (loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else if (reporte is null)
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+    <a class="btn btn-outline-secondary" href="reportes"><i class="bi bi-arrow-left"></i> Volver</a>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="page-title"><i class="bi bi-clipboard-check"></i> Inventario actual</h1>
+            <h5 class="text-muted mb-0">
+                <span class="badge @(reporte.AlmacenTipo == "ALMACEN" ? "bg-primary" : "bg-success")">
+                    @reporte.AlmacenTipo
+                </span>
+                @reporte.AlmacenNombre
+            </h5>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-success" disabled="@descargando" @onclick="DescargarExcel">
+                <i class="bi bi-file-earmark-excel"></i> Excel
+            </button>
+            <button class="btn btn-danger" disabled="@descargando" @onclick="DescargarPdf">
+                <i class="bi bi-file-earmark-pdf"></i> PDF
+            </button>
+            <a class="btn btn-outline-secondary" href="reportes"><i class="bi bi-arrow-left"></i> Volver</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Productos</div>
+                <div class="h3 mb-0">@reporte.Stocks.Count</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Unidades en stock</div>
+                <div class="h3 mb-0 text-primary">@reporte.Stocks.Sum(s => s.StockActual)</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Productos con stock bajo</div>
+                <div class="h3 mb-0 text-danger">@reporte.Stocks.Count(s => s.StockActual <= s.StockMinimo)</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-boxes"></i> Detalle del inventario</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th class="text-center">Stock actual</th>
+                        <th class="text-center">Mínimo</th>
+                        <th class="text-center">Máximo</th>
+                        <th>Ubicación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (reporte.Stocks.Count == 0)
+                    {
+                        <tr><td colspan="6"><div class="empty-state"><i class="bi bi-boxes"></i>Este almacén no tiene productos con stock registrado.</div></td></tr>
+                    }
+                    @foreach (var s in reporte.Stocks)
+                    {
+                        <tr>
+                            <td><code>@s.ProductoCodigo</code></td>
+                            <td>@s.ProductoNombre</td>
+                            <td class="text-center">
+                                <span class="badge @(s.StockActual <= s.StockMinimo ? "bg-danger" : "bg-success")">
+                                    @s.StockActual
+                                </span>
+                            </td>
+                            <td class="text-center">@s.StockMinimo</td>
+                            <td class="text-center">@s.StockMaximo</td>
+                            <td>@(s.Ubicacion ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private InventarioAlmacenReporte? reporte;
+    private bool loading = true;
+    private bool descargando;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await ReporteService.GetInventarioAlmacenAsync(Id);
+        loading = false;
+
+        if (!result.Success || result.Data is null)
+        {
+            error = result.Error ?? "No se pudo cargar el inventario del almacén.";
+            return;
+        }
+
+        reporte = result.Data;
+    }
+
+    private Task DescargarExcel() =>
+        DescargarAsync($"api/reportes/inventario-almacen/{Id}/excel", "Inventario.xlsx");
+
+    private Task DescargarPdf() =>
+        DescargarAsync($"api/reportes/inventario-almacen/{Id}/pdf", "Inventario.pdf");
+
+    private async Task DescargarAsync(string url, string nombrePorDefecto)
+    {
+        descargando = true;
+
+        try
+        {
+            var resultado = await ReporteService.DescargarAsync(url, nombrePorDefecto);
+            await Descarga.DescargarAsync(resultado);
+        }
+        finally
+        {
+            descargando = false;
+        }
+    }
+}

@@ -1,0 +1,374 @@
+﻿@page "/productos/{Id:int}"
+@attribute [Authorize]
+@inject IProductoApiService ProductoService
+@inject IUnidadMedidaApiService UnidadService
+@inject IConversionApiService ConversionService
+@inject ToastService Toast
+
+<PageTitle>@(producto?.Nombre ?? "Producto") - Inventario</PageTitle>
+
+@if (loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else if (producto is null)
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+    <a class="btn btn-outline-secondary" href="productos"><i class="bi bi-arrow-left"></i> Volver</a>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="page-title"><i class="bi bi-box-seam"></i> @producto.Nombre</h1>
+            <small class="text-muted"><code>@producto.Codigo</code> · @producto.CategoriaNombre</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" href="productos"><i class="bi bi-arrow-left"></i> Volver</a>
+            <AuthorizeView Roles="Admin,Gerente">
+                <a class="btn btn-primary" href="@($"productos/{producto.Id}/editar")">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+            </AuthorizeView>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header"><i class="bi bi-info-circle"></i> Información del producto</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="text-muted small text-uppercase">Estado</div>
+                            <span class="badge @(producto.Activo ? "bg-success" : "bg-secondary")">
+                                @(producto.Activo ? "Activo" : "Inactivo")
+                            </span>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-muted small text-uppercase">Unidad de medida</div>
+                            <div>@producto.UnidadMedidaNombre (@producto.UnidadMedidaAbreviatura)</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-muted small text-uppercase">Stock total</div>
+                            <div class="h5 mb-0">
+                                @producto.StockTotal
+                                <small class="text-muted">/ mínimo @producto.StockMinimoTotal</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-muted small text-uppercase">Valor del inventario</div>
+                            <div class="h5 mb-0 text-success">@((producto.ValorInventario ?? 0).ToString("C2"))</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-muted small text-uppercase">Descripción</div>
+                            <div>@(string.IsNullOrWhiteSpace(producto.Descripcion) ? "Sin descripción" : producto.Descripcion)</div>
+                        </div>
+                    </div>
+
+                    <hr />
+                    <h6 class="form-section-title">Precios</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small">Costo</div>
+                                <div class="h5 mb-0">@((producto.PrecioCosto ?? 0).ToString("C2"))</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small">Venta minorista</div>
+                                <div class="h5 mb-0 text-primary">@producto.PrecioVentaMinorista.ToString("C2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small">Venta mayorista</div>
+                                <div class="h5 mb-0">@((producto.PrecioVentaMayorista ?? 0).ToString("C2"))</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header"><i class="bi bi-shop"></i> Stock por almacén</div>
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Almacén</th>
+                                <th class="text-center">Actual</th>
+                                <th class="text-center">Mínimo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (producto.Stocks is null || producto.Stocks.Count == 0)
+                            {
+                                <tr><td colspan="3" class="text-center text-muted py-3">Sin stock registrado</td></tr>
+                            }
+                            @foreach (var s in producto.Stocks ?? new())
+                            {
+                                <tr>
+                                    <td>@s.AlmacenNombre</td>
+                                    <td class="text-center">
+                                        <span class="badge @(s.StockActual <= s.StockMinimo ? "bg-danger" : "bg-success")">
+                                            @s.StockActual
+                                        </span>
+                                    </td>
+                                    <td class="text-center">@s.StockMinimo</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header"><i class="bi bi-arrow-left-right"></i> Convertir unidades</div>
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small">Unidad origen</label>
+                    <select class="form-select" @bind="convOrigenId">
+                        <option value="0">-- Seleccione --</option>
+                        @foreach (var u in unidades)
+                        {
+                            <option value="@u.Id">@u.Nombre (@u.Abreviatura)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Cantidad</label>
+                    <input type="number" class="form-control" min="0.01" step="0.01" @bind="convCantidad" />
+                </div>
+                <div class="col-md-1 text-center pb-2">
+                    <i class="bi bi-arrow-right fs-4 text-muted"></i>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Unidad destino</label>
+                    <select class="form-select" @bind="convDestinoId">
+                        <option value="0">-- Seleccione --</option>
+                        @foreach (var u in unidades)
+                        {
+                            <option value="@u.Id">@u.Nombre (@u.Abreviatura)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Resultado</label>
+                    <input class="form-control bg-light" readonly value="@(convResultado.HasValue ? convResultado.Value.ToString("0.####") : "")" />
+                </div>
+                <div class="col-md-1">
+                    <button type="button" class="btn btn-info w-100" title="Convertir"
+                            @onclick="Convertir" disabled="@convCalculando">
+                        <i class="bi bi-calculator"></i>
+                    </button>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(convMensaje))
+            {
+                <div class="alert @(convError ? "alert-warning" : "alert-success") small mt-2 mb-0">
+                    <i class="bi @(convError ? "bi-exclamation-triangle" : "bi-check-circle")"></i> @convMensaje
+                </div>
+            }
+        </div>
+    </div>
+
+    <AuthorizeView Roles="Admin,Gerente">
+        <div class="card mt-3">
+            <div class="card-header"><i class="bi bi-cash-coin"></i> Cambiar precios</div>
+            <div class="card-body">
+                <EditForm Model="cambio" OnValidSubmit="CambiarPrecio" Context="cambioForm">
+                    <DataAnnotationsValidator />
+                    @if (!string.IsNullOrWhiteSpace(precioError))
+                    {
+                        <div class="alert alert-danger py-2">@precioError</div>
+                    }
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Costo nuevo</label>
+                            <InputNumber @bind-Value="cambio.PrecioCostoNuevo" class="form-control" step="0.01" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Minorista nuevo</label>
+                            <InputNumber @bind-Value="cambio.PrecioVentaMinoristaNuevo" class="form-control" step="0.01" />
+                            <ValidationMessage For="() => cambio.PrecioVentaMinoristaNuevo" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Mayorista nuevo</label>
+                            <InputNumber @bind-Value="cambio.PrecioVentaMayoristaNuevo" class="form-control" step="0.01" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Motivo</label>
+                            <InputText @bind-Value="cambio.Motivo" class="form-control" placeholder="Opcional" />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3" disabled="@guardandoPrecio">
+                        <i class="bi bi-save"></i> Actualizar precios
+                    </button>
+                </EditForm>
+            </div>
+        </div>
+    </AuthorizeView>
+
+    <div class="card mt-3">
+        <div class="card-header"><i class="bi bi-clock-history"></i> Historial de precios</div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th class="text-end">Costo anterior</th>
+                        <th class="text-end">Costo nuevo</th>
+                        <th class="text-end">Venta anterior</th>
+                        <th class="text-end">Venta nueva</th>
+                        <th>Motivo</th>
+                        <th>Usuario</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (historial.Count == 0)
+                    {
+                        <tr><td colspan="7" class="text-center text-muted py-4">Sin cambios de precio registrados</td></tr>
+                    }
+                    @foreach (var h in historial)
+                    {
+                        <tr>
+                            <td>@h.FechaCambio.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end">@((h.PrecioCostoAnterior ?? 0).ToString("C2"))</td>
+                            <td class="text-end">@((h.PrecioCostoNuevo ?? 0).ToString("C2"))</td>
+                            <td class="text-end">@h.PrecioVentaAnterior.ToString("C2")</td>
+                            <td class="text-end">@h.PrecioVentaNuevo.ToString("C2")</td>
+                            <td>@(h.Motivo ?? "-")</td>
+                            <td>@(h.UsuarioCambio ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Producto? producto;
+    private List<HistorialPrecio> historial = new();
+    private CambioPrecioRequest cambio = new();
+    private bool loading = true;
+    private bool guardandoPrecio;
+    private string? error;
+    private string? precioError;
+
+    private List<UnidadMedida> unidades = new();
+    private int convOrigenId;
+    private int convDestinoId;
+    private decimal convCantidad = 1;
+    private decimal? convResultado;
+    private string? convMensaje;
+    private bool convError;
+    private bool convCalculando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        loading = true;
+        var result = await ProductoService.GetProductoByIdAsync(Id);
+        loading = false;
+
+        if (!result.Success || result.Data is null)
+        {
+            error = result.Error ?? "Producto no encontrado.";
+            producto = null;
+            return;
+        }
+
+        producto = result.Data;
+        convOrigenId = producto.UnidadMedidaId;
+
+        var uniResult = await UnidadService.GetUnidadesAsync();
+        unidades = (uniResult.Data ?? new()).Where(u => u.Activo).OrderBy(u => u.Abreviatura).ToList();
+
+        cambio = new CambioPrecioRequest
+        {
+            ProductoId = producto.Id,
+            PrecioCostoNuevo = producto.PrecioCosto,
+            PrecioVentaMinoristaNuevo = producto.PrecioVentaMinorista,
+            PrecioVentaMayoristaNuevo = producto.PrecioVentaMayorista
+        };
+
+        var hist = await ProductoService.GetHistorialPreciosAsync(Id);
+        historial = hist.Data ?? new();
+    }
+
+    private async Task Convertir()
+    {
+        convMensaje = null;
+        convResultado = null;
+        convError = false;
+
+        if (convOrigenId <= 0 || convDestinoId <= 0)
+        {
+            convMensaje = "Seleccione la unidad origen y destino.";
+            convError = true;
+            return;
+        }
+
+        if (convCantidad <= 0)
+        {
+            convMensaje = "Ingrese una cantidad válida.";
+            convError = true;
+            return;
+        }
+
+        convCalculando = true;
+        var result = await ConversionService.ConvertirAsync(convOrigenId, convDestinoId, convCantidad);
+        convCalculando = false;
+
+        if (!result.Success || result.Data is null)
+        {
+            convMensaje = result.Error ?? "No se pudo realizar la conversión.";
+            convError = true;
+            return;
+        }
+
+        if (!result.Data.Exito)
+        {
+            convMensaje = result.Data.Mensaje;
+            convError = true;
+            return;
+        }
+
+        convResultado = result.Data.Resultado;
+        convMensaje = $"{convCantidad} × {result.Data.Factor.ToString("0.######")} = {result.Data.Resultado.ToString("0.####")}";
+    }
+
+    private async Task CambiarPrecio()
+    {
+        guardandoPrecio = true;
+        precioError = null;
+
+        cambio.ProductoId = Id;
+        var result = await ProductoService.CambiarPrecioAsync(cambio);
+        guardandoPrecio = false;
+
+        if (!result.Success)
+        {
+            precioError = result.Error ?? "No se pudieron actualizar los precios.";
+            return;
+        }
+
+        Toast.Success(result.Message ?? "Precios actualizados.");
+        await Cargar();
+    }
+}

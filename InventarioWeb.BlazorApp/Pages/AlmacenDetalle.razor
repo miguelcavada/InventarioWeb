@@ -1,0 +1,139 @@
+﻿@page "/almacenes/{Id:int}"
+@attribute [Authorize]
+@inject IAlmacenApiService AlmacenService
+
+<PageTitle>@(almacen?.Nombre ?? "Almacén") - Inventario</PageTitle>
+
+@if (loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else if (almacen is null)
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+    <a class="btn btn-outline-secondary" href="almacenes"><i class="bi bi-arrow-left"></i> Volver</a>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="page-title"><i class="bi bi-shop"></i> @almacen.Nombre</h1>
+            <small class="text-muted">@almacen.Tipo · @(string.IsNullOrWhiteSpace(almacen.Codigo) ? "Sin código" : almacen.Codigo)</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" href="almacenes"><i class="bi bi-arrow-left"></i> Volver</a>
+            <AuthorizeView Roles="Admin,Gerente">
+                <a class="btn btn-primary" href="@($"almacenes/{almacen.Id}/editar")">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+            </AuthorizeView>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Productos</div>
+                <div class="h3 mb-0">@almacen.TotalProductos</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Valor inventario</div>
+                <div class="h3 mb-0 text-success">@almacen.ValorInventario.ToString("C2")</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Encargado</div>
+                <div class="h6 mb-0">@(almacen.Encargado ?? "-")</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Teléfono</div>
+                <div class="h6 mb-0">@(almacen.Telefono ?? "-")</div>
+            </div></div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(almacen.Direccion) || !string.IsNullOrWhiteSpace(almacen.Descripcion))
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                @if (!string.IsNullOrWhiteSpace(almacen.Direccion))
+                {
+                    <div><i class="bi bi-geo-alt text-muted"></i> @almacen.Direccion</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(almacen.Descripcion))
+                {
+                    <div class="text-muted mt-1">@almacen.Descripcion</div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-boxes"></i> Inventario del almacén</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th class="text-center">Stock actual</th>
+                        <th class="text-center">Mínimo</th>
+                        <th class="text-center">Máximo</th>
+                        <th>Ubicación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (inventario.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">Este almacén no tiene productos con stock registrado.</td></tr>
+                    }
+                    @foreach (var s in inventario)
+                    {
+                        <tr>
+                            <td><code>@s.ProductoCodigo</code></td>
+                            <td>@s.ProductoNombre</td>
+                            <td class="text-center">
+                                <span class="badge @(s.StockActual <= s.StockMinimo ? "bg-danger" : "bg-success")">
+                                    @s.StockActual
+                                </span>
+                            </td>
+                            <td class="text-center">@s.StockMinimo</td>
+                            <td class="text-center">@s.StockMaximo</td>
+                            <td>@(s.Ubicacion ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Almacen? almacen;
+    private List<StockAlmacen> inventario = new();
+    private bool loading = true;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await AlmacenService.GetAlmacenByIdAsync(Id);
+        if (!result.Success || result.Data is null)
+        {
+            error = result.Error ?? "Almacén no encontrado.";
+            loading = false;
+            return;
+        }
+
+        almacen = result.Data;
+        var inv = await AlmacenService.GetInventarioAsync(Id);
+        inventario = inv.Data ?? new();
+        loading = false;
+    }
+}

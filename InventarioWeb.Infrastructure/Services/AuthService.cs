@@ -123,7 +123,7 @@ public class AuthService : IAuthService
         {
             Success = true,
             Token = token,
-            Expiration = DateTime.Now.AddHours(8),
+            Expiration = DateTime.UtcNow.AddHours(8),
             Mensaje = "Login exitoso",
             Usuario = new UsuarioDto
             {
@@ -162,7 +162,7 @@ public class AuthService : IAuthService
             issuer: _configuration["Jwt:Issuer"] ?? "InventarioAPI",
             audience: _configuration["Jwt:Audience"] ?? "InventarioApp",
             claims: claims,
-            expires: DateTime.Now.AddHours(8),
+            expires: DateTime.UtcNow.AddHours(8),
             signingCredentials: credentials
         );
 
@@ -239,6 +239,7 @@ public class AuthService : IAuthService
                 Id = user.Id,
                 NombreCompleto = user.NombreCompleto,
                 Email = user.Email ?? "",
+                PhoneNumber = user.PhoneNumber,
                 Rol = roles.FirstOrDefault() ?? "Sin rol",
                 Activo = user.Activo,
                 FechaRegistro = user.FechaRegistro,
@@ -260,6 +261,7 @@ public class AuthService : IAuthService
             Id = user.Id,
             NombreCompleto = user.NombreCompleto,
             Email = user.Email ?? "",
+            PhoneNumber = user.PhoneNumber,
             Rol = roles.FirstOrDefault() ?? "Sin rol",
             Activo = user.Activo,
             FechaRegistro = user.FechaRegistro,

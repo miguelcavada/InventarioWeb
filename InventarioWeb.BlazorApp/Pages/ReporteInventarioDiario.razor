@@ -1,0 +1,181 @@
+@page "/reportes/inventario-diario/{AlmacenId:int}"
+@attribute [Authorize]
+@inject IReporteApiService ReporteService
+@inject DescargaService Descarga
+
+<PageTitle>Inventario diario - Inventario</PageTitle>
+
+@if (loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else if (reporte is null)
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+    <a class="btn btn-outline-secondary" href="reportes"><i class="bi bi-arrow-left"></i> Volver</a>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="page-title"><i class="bi bi-calendar-check"></i> Inventario diario</h1>
+            <h5 class="text-muted mb-0">@reporte.AlmacenNombre - @fecha.ToString("dd/MM/yyyy")</h5>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-success" disabled="@descargando" @onclick="DescargarExcel">
+                <i class="bi bi-file-earmark-excel"></i> Excel
+            </button>
+            <button class="btn btn-danger" disabled="@descargando" @onclick="DescargarPdf">
+                <i class="bi bi-file-earmark-pdf"></i> PDF
+            </button>
+            <a class="btn btn-outline-secondary" href="reportes"><i class="bi bi-arrow-left"></i> Volver</a>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Fecha del reporte</label>
+                    <input type="date" class="form-control" @bind="fecha" @bind:format="yyyy-MM-dd"
+                           @bind:after="CargarAsync" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Existencia inicial</div>
+                <div class="h3 mb-0">@reporte.Resumen.Sum(r => r.ExistenciaInicial)</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Entradas</div>
+                <div class="h3 mb-0 text-success">+@reporte.Resumen.Sum(r => r.Entradas)</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Salidas</div>
+                <div class="h3 mb-0 text-danger">-@reporte.Resumen.Sum(r => r.Salidas)</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Valor de ventas</div>
+                <div class="h3 mb-0 text-primary">@reporte.Resumen.Sum(r => r.ValorVentas).ToString("C2")</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-list-check"></i> Resumen por producto</div>
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th>Unidad</th>
+                        <th class="text-center">Exist. inicial</th>
+                        <th class="text-center">Entradas</th>
+                        <th class="text-center">Ventas</th>
+                        <th class="text-center">Mermas</th>
+                        <th class="text-center">Devoluciones</th>
+                        <th class="text-center">Otras salidas</th>
+                        <th class="text-center">Exist. final</th>
+                        <th class="text-end">Precio minorista</th>
+                        <th class="text-end">Valor ventas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (reporte.Resumen.Count == 0)
+                    {
+                        <tr><td colspan="12"><div class="empty-state"><i class="bi bi-calendar-check"></i>Este almacén no tiene productos con stock registrado.</div></td></tr>
+                    }
+                    @foreach (var r in reporte.Resumen)
+                    {
+                        <tr>
+                            <td><code>@r.Codigo</code></td>
+                            <td>@r.Producto</td>
+                            <td>@r.Unidad</td>
+                            <td class="text-center">@r.ExistenciaInicial</td>
+                            <td class="text-center text-success">@r.Entradas</td>
+                            <td class="text-center @(r.Ventas > 0 ? "fw-bold text-success" : "")">@r.Ventas</td>
+                            <td class="text-center @(r.Mermas > 0 ? "fw-bold text-danger" : "")">@r.Mermas</td>
+                            <td class="text-center">@r.Devoluciones</td>
+                            <td class="text-center">@r.OtrasSalidas</td>
+                            <td class="text-center @(r.ExistenciaFinal <= 0 ? "text-danger fw-bold" : "")">@r.ExistenciaFinal</td>
+                            <td class="text-end">@r.PrecioMinorista.ToString("C2")</td>
+                            <td class="text-end">@r.ValorVentas.ToString("C2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int AlmacenId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "fecha")]
+    public DateTime? Fecha { get; set; }
+
+    private InventarioDiarioReporte? reporte;
+    private DateTime fecha = DateTime.Today;
+    private bool loading = true;
+    private bool descargando;
+    private string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        fecha = Fecha?.Date ?? DateTime.Today;
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        loading = true;
+        var result = await ReporteService.GetInventarioDiarioAsync(AlmacenId, fecha);
+        loading = false;
+
+        if (!result.Success || result.Data is null)
+        {
+            reporte = null;
+            error = result.Error ?? "No se pudo cargar el inventario diario.";
+            return;
+        }
+
+        error = null;
+        reporte = result.Data;
+    }
+
+    private Task DescargarExcel() =>
+        DescargarAsync(
+            $"api/reportes/inventario-diario/{AlmacenId}/excel?fecha={fecha:yyyy-MM-dd}",
+            "InventarioDiario.xlsx");
+
+    private Task DescargarPdf() =>
+        DescargarAsync(
+            $"api/reportes/inventario-diario/{AlmacenId}/pdf?fecha={fecha:yyyy-MM-dd}",
+            "InventarioDiario.pdf");
+
+    private async Task DescargarAsync(string url, string nombrePorDefecto)
+    {
+        descargando = true;
+
+        try
+        {
+            var resultado = await ReporteService.DescargarAsync(url, nombrePorDefecto);
+            await Descarga.DescargarAsync(resultado);
+        }
+        finally
+        {
+            descargando = false;
+        }
+    }
+}
