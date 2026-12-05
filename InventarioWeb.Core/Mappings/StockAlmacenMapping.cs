@@ -20,7 +20,8 @@ public static class StockAlmacenMapping
             StockActual = stock.StockActual,
             StockMinimo = stock.StockMinimo,
             StockMaximo = stock.StockMaximo,
-            Ubicacion = stock.Ubicacion
+            Ubicacion = stock.Ubicacion,
+            FechaCaducidad = stock.Producto?.FechaCaducidad
         };
     }
 }

@@ -7,6 +7,7 @@ public interface IReporteApiService
 {
     Task<ApiResponse<InventarioAlmacenReporte>> GetInventarioAlmacenAsync(int almacenId);
     Task<ApiResponse<InventarioDiarioReporte>> GetInventarioDiarioAsync(int almacenId, DateTime fecha);
+    Task<ApiResponse<List<ProductoVencimiento>>> GetVencimientosAsync(int? almacenId = null, int dias = 30);
     Task<ApiResponse<ArchivoDescarga>> DescargarAsync(string url, string nombrePorDefecto);
 }
 
@@ -31,6 +32,15 @@ public class ReporteApiService : IReporteApiService
     public Task<ApiResponse<InventarioDiarioReporte>> GetInventarioDiarioAsync(int almacenId, DateTime fecha) =>
         _api.GetAsync<InventarioDiarioReporte>(
             $"api/reportes/inventario-diario/{almacenId}?fecha={fecha:yyyy-MM-dd}");
+
+    public Task<ApiResponse<List<ProductoVencimiento>>> GetVencimientosAsync(int? almacenId = null, int dias = 30)
+    {
+        var url = $"api/reportes/vencimientos?dias={dias}";
+        if (almacenId.HasValue && almacenId.Value > 0)
+            url += $"&almacenId={almacenId.Value}";
+
+        return _api.GetAsync<List<ProductoVencimiento>>(url);
+    }
 
     public async Task<ApiResponse<ArchivoDescarga>> DescargarAsync(string url, string nombrePorDefecto)
     {

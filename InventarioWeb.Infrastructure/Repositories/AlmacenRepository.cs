@@ -83,4 +83,19 @@ public class StockAlmacenRepository : Repository<StockAlmacen>, IStockAlmacenRep
             .OrderBy(s => s.Producto!.Nombre)
             .ToListAsync();
     }
+
+    public async Task<IEnumerable<StockAlmacen>> GetStocksConProductoYAlmacenAsync()
+    {
+        return await _context.StockAlmacenes
+            .Include(s => s.Producto)
+                .ThenInclude(p => p!.Categoria)
+            .Include(s => s.Producto)
+                .ThenInclude(p => p!.UnidadMedida)
+            .Include(s => s.Almacen)
+            .Where(s => s.Activo && s.StockActual > 0)
+            .Where(s => s.Producto != null && s.Producto.Activo && s.Producto.FechaCaducidad != null)
+            .OrderBy(s => s.Producto!.FechaCaducidad)
+            .ThenBy(s => s.Producto!.Nombre)
+            .ToListAsync();
+    }
 }

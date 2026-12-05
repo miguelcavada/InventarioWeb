@@ -52,4 +52,5 @@ public class StockAlmacenDto
     public int StockMinimo { get; set; }
     public int StockMaximo { get; set; }
     public string? Ubicacion { get; set; }
+    public DateTime? FechaCaducidad { get; set; }
 }

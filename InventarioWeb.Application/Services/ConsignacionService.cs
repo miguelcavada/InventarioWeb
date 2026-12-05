@@ -294,7 +294,8 @@ public class ConsignacionService : IConsignacionService
                     StockActual = s.StockActual,
                     StockMinimo = s.StockMinimo,
                     UnidadAbreviatura = s.Producto.UnidadMedida?.Abreviatura ?? "U",
-                    CategoriaNombre = s.Producto.Categoria?.Nombre
+                    CategoriaNombre = s.Producto.Categoria?.Nombre,
+                    FechaCaducidad = s.Producto.FechaCaducidad
                 })
                 .ToList();
 

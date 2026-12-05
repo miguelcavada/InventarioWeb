@@ -243,6 +243,20 @@ public static class ReportesEndpoints
         })
         .WithName("ExportarInventarioDiarioPdf")
         .WithDescription("Exporta el inventario diario de un almacén a PDF");
+
+        // ===== PRÓXIMOS A VENCER =====
+        api.MapGet("/vencimientos", async (
+            [FromServices] IAlmacenService almacenService,
+            [FromQuery] int? almacenId = null,
+            [FromQuery] int dias = 30) =>
+        {
+            var result = await almacenService.GetVencimientosAsync(almacenId, dias);
+            return result.IsSuccess
+                ? Results.Ok(new { success = true, data = result.Data })
+                : Results.BadRequest(new { success = false, error = result.ErrorMessage });
+        })
+        .WithName("GetProductosProximosAVencer")
+        .WithDescription("Obtiene los productos próximos a vencer (o ya vencidos) por almacén");
     }
 
     /// <summary>

@@ -26,6 +26,8 @@ public class Producto
     [Range(0, double.MaxValue, ErrorMessage = "El precio mayorista no puede ser negativo")]
     public decimal? PrecioVentaMayorista { get; set; }
 
+    public DateTime? FechaCaducidad { get; set; }
+
     [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar una categoría")]
     public int CategoriaId { get; set; }
     public string? CategoriaNombre { get; set; }

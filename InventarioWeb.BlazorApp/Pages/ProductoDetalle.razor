@@ -50,6 +50,23 @@ else
                             <div>@producto.UnidadMedidaNombre (@producto.UnidadMedidaAbreviatura)</div>
                         </div>
                         <div class="col-sm-6">
+                            <div class="text-muted small text-uppercase">Fecha de caducidad</div>
+                            <div>
+                                @if (producto.FechaCaducidad.HasValue)
+                                {
+                                    var dias = (producto.FechaCaducidad.Value.Date - DateTime.Today).Days;
+                                    <span>@producto.FechaCaducidad.Value.ToString("dd/MM/yyyy")</span>
+                                    <span class="badge @(dias < 0 ? "bg-danger" : dias <= 30 ? "bg-warning text-dark" : "bg-success")">
+                                        @(dias < 0 ? $"Vencido hace {-dias} día(s)" : $"Vence en {dias} día(s)")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No aplica</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
                             <div class="text-muted small text-uppercase">Stock total</div>
                             <div class="h5 mb-0">
                                 @producto.StockTotal
@@ -102,12 +119,13 @@ else
                                 <th>Almacén</th>
                                 <th class="text-center">Actual</th>
                                 <th class="text-center">Mínimo</th>
+                                <th>Caducidad</th>
                             </tr>
                         </thead>
                         <tbody>
                             @if (producto.Stocks is null || producto.Stocks.Count == 0)
                             {
-                                <tr><td colspan="3" class="text-center text-muted py-3">Sin stock registrado</td></tr>
+                                <tr><td colspan="4" class="text-center text-muted py-3">Sin stock registrado</td></tr>
                             }
                             @foreach (var s in producto.Stocks ?? new())
                             {
@@ -119,6 +137,7 @@ else
                                         </span>
                                     </td>
                                     <td class="text-center">@s.StockMinimo</td>
+                                    <td>@(s.FechaCaducidad?.ToString("dd/MM/yyyy") ?? "-")</td>
                                 </tr>
                             }
                         </tbody>

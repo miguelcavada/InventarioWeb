@@ -32,6 +32,11 @@ public class Producto : BaseEntity
     [Display(Name = "Precio Venta Mayorista")]
     public decimal? PrecioVentaMayorista { get; set; }
 
+    // Fecha de caducidad (opcional). Se usa para avisar de productos próximos a vencer.
+    [Display(Name = "Fecha de Caducidad")]
+    [DataType(DataType.Date)]
+    public DateTime? FechaCaducidad { get; set; }
+
     // Relaciones
     public int CategoriaId { get; set; }
     public Categoria? Categoria { get; set; }

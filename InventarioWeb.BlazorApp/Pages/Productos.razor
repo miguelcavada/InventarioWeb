@@ -51,6 +51,7 @@ else
                         <th>Nombre</th>
                         <th>Categoría</th>
                         <th>Unidad</th>
+                        <th>Caducidad</th>
                         <th class="text-end">Precio minorista</th>
                         <th class="text-center">Stock</th>
                         <th>Estado</th>
@@ -61,7 +62,7 @@ else
                     @if (productos.Count == 0)
                     {
                         <tr>
-                            <td colspan="8">
+                            <td colspan="9">
                                 <div class="empty-state">
                                     <i class="bi bi-inbox"></i>
                                     No se encontraron productos.
@@ -78,6 +79,20 @@ else
                             </td>
                             <td><span class="badge badge-soft">@p.CategoriaNombre</span></td>
                             <td><span class="badge bg-secondary">@p.UnidadMedidaAbreviatura</span></td>
+                            <td>
+                                @if (p.FechaCaducidad.HasValue)
+                                {
+                                    var dias = (p.FechaCaducidad.Value.Date - DateTime.Today).Days;
+                                    <span class="badge @(dias < 0 ? "bg-danger" : dias <= 30 ? "bg-warning text-dark" : "bg-success")"
+                                          title="@(dias < 0 ? $"Vencido hace {-dias} día(s)" : $"Vence en {dias} día(s)")">
+                                        @p.FechaCaducidad.Value.ToString("dd/MM/yyyy")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
                             <td class="text-end">@p.PrecioVentaMinorista.ToString("C2")</td>
                             <td class="text-center">
                                 <span class="badge @(p.StockTotal <= p.StockMinimoTotal ? "bg-danger" : "bg-success")">

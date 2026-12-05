@@ -18,6 +18,7 @@ public static class ProductoMapping
             PrecioCosto = producto.PrecioCosto,
             PrecioVentaMinorista = producto.PrecioVentaMinorista,
             PrecioVentaMayorista = producto.PrecioVentaMayorista,
+            FechaCaducidad = producto.FechaCaducidad,
             CategoriaId = producto.CategoriaId,
             CategoriaNombre = producto.Categoria?.Nombre,
             UnidadMedidaId = producto.UnidadMedidaId,
@@ -47,6 +48,7 @@ public static class ProductoMapping
             PrecioCosto = dto.PrecioCosto,
             PrecioVentaMinorista = dto.PrecioVentaMinorista,
             PrecioVentaMayorista = dto.PrecioVentaMayorista,
+            FechaCaducidad = dto.FechaCaducidad,
             CategoriaId = dto.CategoriaId,
             UnidadMedidaId = dto.UnidadMedidaId,
             FechaCreacion = dto.FechaCreacion,
@@ -62,6 +64,7 @@ public static class ProductoMapping
         producto.PrecioCosto = dto.PrecioCosto;
         producto.PrecioVentaMinorista = dto.PrecioVentaMinorista;
         producto.PrecioVentaMayorista = dto.PrecioVentaMayorista;
+        producto.FechaCaducidad = dto.FechaCaducidad;
         producto.CategoriaId = dto.CategoriaId;
         producto.UnidadMedidaId = dto.UnidadMedidaId;
         producto.FechaModificacion = DateTime.Now;

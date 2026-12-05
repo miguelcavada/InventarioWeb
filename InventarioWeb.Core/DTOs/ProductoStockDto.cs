@@ -15,6 +15,7 @@ public class ProductoStockDto
     public int StockMinimo { get; set; }
     public string? UnidadAbreviatura { get; set; }
     public string? CategoriaNombre { get; set; }
+    public DateTime? FechaCaducidad { get; set; }
 
     // Propiedad para mostrar en el combo
     public string DisplayName => $"{Codigo} - {Nombre} (Stock: {StockActual})";

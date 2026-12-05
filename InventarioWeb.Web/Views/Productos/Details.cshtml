@@ -28,6 +28,8 @@
                             <dd><span class="badge bg-secondary fs-6">@Model.UnidadMedidaAbreviatura - @Model.UnidadMedidaNombre</span></dd>
                             <dt>Estado</dt>
                             <dd>@(Model.Activo ? "Activo" : "Inactivo")</dd>
+                            <dt>Fecha de Caducidad</dt>
+                            <dd>@(Model.FechaCaducidad?.ToString("dd/MM/yyyy") ?? "No aplica")</dd>
                             <dt>Fecha de Creación</dt>
                             <dd>@Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</dd>
                         </dl>

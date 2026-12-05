@@ -37,6 +37,24 @@ public class InventarioDiarioResumen
     public decimal ValorVentas { get; set; }
 }
 
+public class ProductoVencimiento
+{
+    public int ProductoId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string Nombre { get; set; } = string.Empty;
+    public string? CategoriaNombre { get; set; }
+    public string? UnidadAbreviatura { get; set; }
+    public int AlmacenId { get; set; }
+    public string AlmacenNombre { get; set; } = string.Empty;
+    public string? AlmacenTipo { get; set; }
+    public int StockActual { get; set; }
+    public decimal PrecioVentaMinorista { get; set; }
+    public DateTime FechaCaducidad { get; set; }
+    public int DiasRestantes { get; set; }
+    public string Estado { get; set; } = string.Empty;
+    public decimal ValorInventario { get; set; }
+}
+
 /// <summary>
 /// Contenido binario de un reporte listo para descargarse en el navegador.
 /// </summary>

@@ -1,0 +1,186 @@
+@page "/vencimientos"
+@attribute [Authorize]
+@inject IReporteApiService ReporteService
+@inject IAlmacenApiService AlmacenService
+@inject ToastService Toast
+
+<PageTitle>Próximos a vencer - Inventario</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="page-title"><i class="bi bi-calendar-x"></i> Próximos a vencer</h1>
+        <small class="text-muted">Productos con fecha de caducidad y su stock por almacén o punto de venta</small>
+    </div>
+    <a class="btn btn-outline-secondary" href="reportes"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small">Almacén / punto de venta</label>
+                <select class="form-select" @bind="almacenId">
+                    <option value="0">Todos los almacenes</option>
+                    @foreach (var a in almacenes)
+                    {
+                        <option value="@a.Id">@a.Nombre (@a.Tipo)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Vencen en los próximos</label>
+                <select class="form-select" @bind="dias">
+                    <option value="7">7 días</option>
+                    <option value="15">15 días</option>
+                    <option value="30">30 días</option>
+                    <option value="60">60 días</option>
+                    <option value="90">90 días</option>
+                    <option value="365">1 año</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" @onclick="Cargar" disabled="@loading">
+                    <i class="bi bi-search"></i> Consultar
+                </button>
+            </div>
+            <div class="col-md-3 text-md-end">
+                <span class="text-muted small">Se incluyen también los ya vencidos.</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (loading)
+{
+    <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+}
+else if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @error</div>
+}
+else
+{
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small text-uppercase">Registros con caducidad</div>
+                <div class="h3 mb-0">@vencimientos.Count</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-danger"><div class="card-body">
+                <div class="text-muted small text-uppercase">Ya vencidos</div>
+                <div class="h3 mb-0 text-danger">@vencimientos.Count(v => v.Estado == "VENCIDO")</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-warning"><div class="card-body">
+                <div class="text-muted small text-uppercase">Por vencer (@dias días)</div>
+                <div class="h3 mb-0 text-warning">@vencimientos.Count(v => v.Estado == "POR_VENCER")</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-list-check"></i> Detalle de vencimientos</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Estado</th>
+                        <th>Código</th>
+                        <th>Producto</th>
+                        <th>Almacén</th>
+                        <th class="text-center">Stock</th>
+                        <th>Caducidad</th>
+                        <th class="text-center">Días restantes</th>
+                        <th class="text-end">Valor inventario</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (vencimientos.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <i class="bi bi-check2-circle"></i>
+                                    No hay productos próximos a vencer con los filtros seleccionados.
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var v in vencimientos)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge @(v.Estado == "VENCIDO" ? "bg-danger" : "bg-warning text-dark")">
+                                    @(v.Estado == "VENCIDO" ? "Vencido" : "Por vencer")
+                                </span>
+                            </td>
+                            <td><code>@v.Codigo</code></td>
+                            <td>
+                                <a href="@($"productos/{v.ProductoId}")" class="text-decoration-none fw-semibold">@v.Nombre</a>
+                                <div class="small text-muted">@v.CategoriaNombre</div>
+                            </td>
+                            <td>
+                                @v.AlmacenNombre
+                                <div class="small text-muted">@v.AlmacenTipo</div>
+                            </td>
+                            <td class="text-center">
+                                @v.StockActual
+                                <span class="small text-muted">@v.UnidadAbreviatura</span>
+                            </td>
+                            <td>@v.FechaCaducidad.ToString("dd/MM/yyyy")</td>
+                            <td class="text-center">
+                                @if (v.DiasRestantes < 0)
+                                {
+                                    <span class="text-danger fw-semibold">@(-v.DiasRestantes) día(s) vencido</span>
+                                }
+                                else
+                                {
+                                    <span class="fw-semibold">@v.DiasRestantes</span>
+                                }
+                            </td>
+                            <td class="text-end">@v.ValorInventario.ToString("C2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Almacen> almacenes = new();
+    private List<ProductoVencimiento> vencimientos = new();
+    private int almacenId;
+    private int dias = 30;
+    private bool loading = true;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await AlmacenService.GetAlmacenesAsync();
+        almacenes = (result.Data ?? new()).Where(a => a.Activo).OrderBy(a => a.Nombre).ToList();
+
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        loading = true;
+        error = null;
+
+        var result = await ReporteService.GetVencimientosAsync(almacenId, dias);
+        loading = false;
+
+        if (!result.Success)
+        {
+            error = result.Error ?? "No se pudieron cargar los vencimientos.";
+            vencimientos = new();
+            return;
+        }
+
+        vencimientos = result.Data ?? new();
+    }
+}

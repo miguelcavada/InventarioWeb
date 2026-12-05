@@ -30,6 +30,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
         modelBuilder.Entity<Producto>(entity =>
         {
             entity.HasIndex(p => p.Codigo).IsUnique();
+            entity.HasIndex(p => p.FechaCaducidad);
             entity.Property(p => p.PrecioCosto).HasColumnType("decimal(18,2)");
             entity.Property(p => p.PrecioVentaMinorista).HasColumnType("decimal(18,2)");
             entity.Property(p => p.PrecioVentaMayorista).HasColumnType("decimal(18,2)");

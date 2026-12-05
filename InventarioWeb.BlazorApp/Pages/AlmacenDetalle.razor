@@ -85,12 +85,13 @@ else
                         <th class="text-center">Mínimo</th>
                         <th class="text-center">Máximo</th>
                         <th>Ubicación</th>
+                        <th>Caducidad</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (inventario.Count == 0)
                     {
-                        <tr><td colspan="6" class="text-center text-muted py-4">Este almacén no tiene productos con stock registrado.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Este almacén no tiene productos con stock registrado.</td></tr>
                     }
                     @foreach (var s in inventario)
                     {
@@ -105,6 +106,20 @@ else
                             <td class="text-center">@s.StockMinimo</td>
                             <td class="text-center">@s.StockMaximo</td>
                             <td>@(s.Ubicacion ?? "-")</td>
+                            <td>
+                                @if (s.FechaCaducidad.HasValue)
+                                {
+                                    var dias = (s.FechaCaducidad.Value.Date - DateTime.Today).Days;
+                                    <span class="badge @(dias < 0 ? "bg-danger" : dias <= 30 ? "bg-warning text-dark" : "bg-success")"
+                                          title="@(dias < 0 ? $"Vencido hace {-dias} día(s)" : $"Vence en {dias} día(s)")">
+                                        @s.FechaCaducidad.Value.ToString("dd/MM/yyyy")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
                         </tr>
                     }
                 </tbody>

@@ -28,6 +28,10 @@ namespace InventarioWeb.Core.DTOs
         [Display(Name = "Precio Venta Mayorista")]
         public decimal? PrecioVentaMayorista { get; set; }
 
+        [Display(Name = "Fecha de Caducidad")]
+        [DataType(DataType.Date)]
+        public DateTime? FechaCaducidad { get; set; }
+
         [Required(ErrorMessage = "La categoría es obligatoria")]
         public int CategoriaId { get; set; }
         public string? CategoriaNombre { get; set; }
