@@ -185,7 +185,8 @@ app.UseAuthorization();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await context.Database.EnsureCreatedAsync();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    await DatabaseInitializer.MigrateAsync(context, logger);
 
     var seedService = scope.ServiceProvider.GetRequiredService<IIdentitySeedService>();
     await seedService.SeedAsync();

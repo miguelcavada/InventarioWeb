@@ -7,19 +7,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioWeb.Core", "Inven
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioWeb.Infrastructure", "InventarioWeb.Infrastructure\InventarioWeb.Infrastructure.csproj", "{D354C311-6303-4731-92FD-03045383E223}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioWeb.Web", "InventarioWeb.Web\InventarioWeb.Web.csproj", "{E09781F0-EF15-430C-B629-976A10E50782}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioWeb.Application", "InventarioWeb.Application\InventarioWeb.Application.csproj", "{06B39170-90DB-408C-AD03-4F7ED5924C82}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioWeb.Api", "InventarioWeb.Api\InventarioWeb.Api.csproj", "{F1E6D9AD-2E70-45A6-AC20-2A844517F11C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioWeb.ApiRest", "InventarioWeb.ApiRest\InventarioWeb.ApiRest.csproj", "{00240BC0-0E47-4C91-A0F8-966F793BBA76}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioWeb.BlazorApp", "InventarioWeb.BlazorApp\InventarioWeb.BlazorApp.csproj", "{315CD990-7F1E-49A7-BF12-CF7AA33BC0A7}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InventarioWeb.WinForms", "InventarioWeb.WinForms\InventarioWeb.WinForms.csproj", "{0CD3597A-397F-4660-8041-886597A10558}"
-EndProject
-Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{81DDED9D-158B-E303-5F62-77A2896D2A5A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -35,10 +27,6 @@ Global
 		{D354C311-6303-4731-92FD-03045383E223}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D354C311-6303-4731-92FD-03045383E223}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D354C311-6303-4731-92FD-03045383E223}.Release|Any CPU.Build.0 = Release|Any CPU
-		{E09781F0-EF15-430C-B629-976A10E50782}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{E09781F0-EF15-430C-B629-976A10E50782}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{E09781F0-EF15-430C-B629-976A10E50782}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{E09781F0-EF15-430C-B629-976A10E50782}.Release|Any CPU.Build.0 = Release|Any CPU
 		{06B39170-90DB-408C-AD03-4F7ED5924C82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{06B39170-90DB-408C-AD03-4F7ED5924C82}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{06B39170-90DB-408C-AD03-4F7ED5924C82}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -47,22 +35,10 @@ Global
 		{F1E6D9AD-2E70-45A6-AC20-2A844517F11C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F1E6D9AD-2E70-45A6-AC20-2A844517F11C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F1E6D9AD-2E70-45A6-AC20-2A844517F11C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{00240BC0-0E47-4C91-A0F8-966F793BBA76}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{00240BC0-0E47-4C91-A0F8-966F793BBA76}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{00240BC0-0E47-4C91-A0F8-966F793BBA76}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{00240BC0-0E47-4C91-A0F8-966F793BBA76}.Release|Any CPU.Build.0 = Release|Any CPU
 		{315CD990-7F1E-49A7-BF12-CF7AA33BC0A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{315CD990-7F1E-49A7-BF12-CF7AA33BC0A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{315CD990-7F1E-49A7-BF12-CF7AA33BC0A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{315CD990-7F1E-49A7-BF12-CF7AA33BC0A7}.Release|Any CPU.Build.0 = Release|Any CPU
-		{0CD3597A-397F-4660-8041-886597A10558}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0CD3597A-397F-4660-8041-886597A10558}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0CD3597A-397F-4660-8041-886597A10558}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0CD3597A-397F-4660-8041-886597A10558}.Release|Any CPU.Build.0 = Release|Any CPU
-		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

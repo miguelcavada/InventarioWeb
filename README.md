@@ -1,322 +1,248 @@
-📦 Sistema de Inventario Web
-Sistema de gestión de inventarios multi-almacén con soporte para consignaciones, desarrollado con ASP.NET Core MVC (.NET 8), siguiendo los principios de Clean Architecture.
+# 📦 Sistema de Inventario Web
 
-📋 Características Principales
-📦 Gestión de Productos
-CRUD completo de productos con categorías y unidades de medida
+Sistema de gestión de inventarios multi-almacén con soporte para consignaciones, compuesto por una **API REST** (ASP.NET Core 8 + JWT) y un **cliente Blazor WebAssembly**, siguiendo los principios de Clean Architecture y usando **MySQL 8**.
 
-Doble precio de venta: Minorista (obligatorio) y Mayorista (opcional)
+## 📋 Características Principales
 
-Precio de costo opcional
+### 📦 Gestión de Productos
+- CRUD completo de productos con categorías y unidades de medida
+- Doble precio de venta: Minorista (obligatorio) y Mayorista (opcional)
+- Precio de costo opcional
+- Cálculo automático de márgenes de ganancia para ambos precios
+- Historial completo de cambios de precios con registro de variaciones
+- Fecha de caducidad opcional y reporte de próximos a vencer
+- Alertas visuales de stock bajo con indicadores de color
 
-Cálculo automático de márgenes de ganancia para ambos precios
+### 📏 Unidades de Medida
+- Nomenclador gestionable de unidades (Unidad, Kg, Litro, Metro, Caja, Docena, etc.)
+- CRUD completo con abreviatura personalizable
+- Asignación de unidad a cada producto
+- Conversiones entre unidades (CRUD, carga desde JSON y calculadora)
 
-Historial completo de cambios de precios con registro de variaciones
+### 🏪 Múltiples Almacenes y Mercados
+- Soporte para almacenes y mercados como tipos de ubicación
+- Stock independiente por cada ubicación
+- Control de stock mínimo y máximo por almacén
+- Ubicación física dentro del almacén (pasillo, estante)
+- Vista de inventario actual filtrada por almacén
 
-Alertas visuales de stock bajo con indicadores de color
+### ↔️ Movimientos de Inventario
+- Entradas: ingreso de productos al almacén con actualización automática de stock
+- Salidas: egreso de productos con validación de stock disponible y motivo
+- Traslados: movimiento de productos entre almacenes con transferencia de stock
+- Registro detallado de cada movimiento con productos, cantidades y precios
 
-📏 Unidades de Medida
-Nomenclador gestionable de unidades (Unidad, Kg, Litro, Metro, Caja, Docena, etc.)
+### 🤝 Consignaciones
+- Entrega de productos a vendedores o mercados externos
+- Control de productos entregados, vendidos y devueltos
+- Registro de ventas por producto con precios unitarios
+- Registro de devoluciones con reintegro automático al almacén
+- Generación automática de movimientos de almacén (salida al consignar, entrada al devolver)
+- Estados: Pendiente, Parcial, Completada
+- Trazabilidad completa de cada producto consignado
 
-CRUD completo con abreviatura personalizable
+### 📊 Dashboard y Gráficos Estadísticos
+- KPIs en tiempo real: stock normal, stock bajo, sin stock, inactivos
+- Productos por categoría, stock por almacén, movimientos mensuales (entradas vs salidas), estado general del inventario y top 10 de productos más movidos
+- Gráficos generados dinámicamente con Chart.js
 
-Asignación de unidad a cada producto
+### 📋 Reportes Exportables
+- **Excel**: catálogo de productos, movimientos por tipo y fecha, stock bajo, inventario por almacén, vencimientos
+- **PDF**: catálogo de productos, comprobantes de movimiento, inventario por almacén, vencimientos
+- Filtros por tipo de movimiento, rango de fechas y almacén
+- Formato profesional: colores, totales e indicadores visuales
 
-Visualización de unidad en listados y reportes
+### 👥 Gestión de Usuarios con Roles
+- Autenticación con ASP.NET Core Identity y tokens **JWT**
+- 4 roles predefinidos:
+  - **Admin**: acceso total, gestión de usuarios, eliminación de registros
+  - **Gerente**: gestión de productos, precios, almacenes, consignaciones y reportes
+  - **Operador**: registro de movimientos y consignaciones
+  - **Consulta**: acceso de solo lectura
+- Activación/desactivación de usuarios y cambio de contraseñas por administrador
 
-🏪 Múltiples Almacenes y Mercados
-Soporte para almacenes y mercados como tipos de ubicación
+### 🚚 Gestión de Proveedores
+- CRUD completo de proveedores
+- Validación de RUC único
+- Búsqueda por nombre, RUC o email
 
-Stock independiente por cada ubicación
+## 🏗️ Arquitectura del Proyecto
 
-Control de stock mínimo y máximo por almacén
-
-Ubicación física dentro del almacén (pasillo, estante)
-
-Vista de inventario actual filtrada por almacén
-
-↔️ Movimientos de Inventario
-Entradas: Ingreso de productos al almacén con actualización automática de stock
-
-Salidas: Egreso de productos con validación de stock disponible
-
-Traslados: Movimiento de productos entre almacenes con transferencia de stock
-
-Registro detallado de cada movimiento con productos, cantidades y precios
-
-🤝 Consignaciones
-Entrega de productos a vendedores o mercados externos
-
-Control de productos entregados, vendidos y devueltos
-
-Registro de ventas por producto con precios unitarios
-
-Registro de devoluciones con reintegro automático al almacén
-
-Generación automática de movimientos de almacén (salida al consignar, entrada al devolver)
-
-Estados: Pendiente, Parcial, Completada
-
-Trazabilidad completa de cada producto consignado
-
-📊 Dashboard y Gráficos Estadísticos
-KPIs en tiempo real: stock normal, stock bajo, sin stock, inactivos
-
-Gráfico de productos por categoría (Dona)
-
-Gráfico de stock por almacén (Barras horizontal)
-
-Gráfico de movimientos mensuales - Entradas vs Salidas (Líneas)
-
-Gráfico de estado general del inventario (Dona)
-
-Top 10 productos más movidos por cantidad (Barras)
-
-Todos los gráficos generados dinámicamente con Chart.js
-
-📋 Reportes Exportables
-Excel: Catálogo de productos, movimientos por tipo y fecha, stock bajo, inventario por almacén
-
-PDF: Catálogo de productos, comprobantes de movimiento, inventario por almacén
-
-Filtros por tipo de movimiento, rango de fechas y almacén
-
-Reportes con formato profesional: colores, totales, indicadores visuales
-
-👥 Gestión de Usuarios con Roles
-Autenticación segura con ASP.NET Core Identity
-
-4 roles predefinidos con permisos específicos:
-
-Admin: Acceso total, gestión de usuarios, eliminación de registros
-
-Gerente: Gestión de productos, precios, almacenes, consignaciones, reportes
-
-Operador: Registro de movimientos y consignaciones
-
-Consulta: Acceso de solo lectura
-
-Constantes de roles para evitar strings repetidos
-
-Políticas de autorización centralizadas
-
-Activación y desactivación de usuarios
-
-Cambio de contraseñas por administrador
-
-🚚 Gestión de Proveedores
-CRUD completo de proveedores
-
-Validación de RUC único
-
-Búsqueda por nombre, RUC o email
-
-🏗️ Arquitectura del Proyecto
-text
+```text
 InventarioWeb/
-├── 📁 InventarioWeb.Core/              # Capa de Dominio
-│   ├── Constants/
-│   │   ├── Roles.cs                    # Constantes de roles
-│   │   └── Policies.cs                 # Constantes de políticas
-│   ├── Entities/
-│   │   ├── Producto.cs                 # PrecioMinorista, PrecioMayorista, UnidadMedida
-│   │   ├── Categoria.cs
-│   │   ├── UnidadMedida.cs             # Unidades de medida gestionables
-│   │   ├── Almacen.cs
-│   │   ├── StockAlmacen.cs
-│   │   ├── Movimiento.cs
-│   │   ├── MovimientoDetalle.cs
-│   │   ├── Consignacion.cs
-│   │   ├── ConsignacionDetalle.cs
-│   │   ├── HistorialPrecio.cs
-│   │   ├── Proveedor.cs
-│   │   ├── ApplicationUser.cs
-│   │   └── ApplicationRole.cs
-│   ├── DTOs/
-│   │   ├── ProductoDto.cs
-│   │   ├── CambioPrecioDto.cs
-│   │   ├── UnidadMedidaDto.cs
-│   │   ├── AlmacenDto.cs
-│   │   ├── StockAlmacenDto.cs
-│   │   ├── MovimientoDto.cs
-│   │   ├── ConsignacionDto.cs
-│   │   ├── ProveedorDto.cs
-│   │   └── AuthDto.cs
-│   ├── Interfaces/
-│   │   ├── IRepository.cs
-│   │   ├── IProductoRepository.cs
-│   │   ├── ICategoriaRepository.cs
-│   │   ├── IUnidadMedidaRepository.cs
-│   │   ├── IAlmacenRepository.cs
-│   │   ├── IStockAlmacenRepository.cs
-│   │   ├── IMovimientoRepository.cs
-│   │   ├── IConsignacionRepository.cs
-│   │   ├── IConsignacionDetalleRepository.cs
-│   │   ├── IProveedorRepository.cs
-│   │   ├── IHistorialPrecioRepository.cs
-│   │   └── IUnitOfWork.cs
-│   └── Mappings/
-│       ├── ProductoMapping.cs
-│       ├── CategoriaMapping.cs
-│       ├── UnidadMedidaMapping.cs
-│       ├── AlmacenMapping.cs
-│       ├── StockAlmacenMapping.cs
-│       ├── MovimientoMapping.cs
-│       ├── ConsignacionMapping.cs
-│       ├── HistorialPrecioMapping.cs
-│       └── ProveedorMapping.cs
-│
-├── 📁 InventarioWeb.Infrastructure/    # Capa de Infraestructura
-│   ├── Data/
-│   │   ├── AppDbContext.cs
-│   │   └── UnitOfWork.cs
-│   ├── Repositories/
-│   │   ├── Repository.cs
-│   │   ├── ProductoRepository.cs
-│   │   ├── CategoriaRepository.cs
-│   │   ├── UnidadMedidaRepository.cs
-│   │   ├── AlmacenRepository.cs
-│   │   ├── StockAlmacenRepository.cs
-│   │   ├── MovimientoRepository.cs
-│   │   ├── ConsignacionRepository.cs
-│   │   ├── ConsignacionDetalleRepository.cs
-│   │   ├── ProveedorRepository.cs
-│   │   └── HistorialPrecioRepository.cs
-│   └── Services/
-│       ├── AuthService.cs
-│       ├── IdentitySeedService.cs
-│       └── ReportService.cs
-│
-└── 📁 InventarioWeb.Web/              # Capa de Presentación
-    ├── Controllers/
-    │   ├── HomeController.cs
-    │   ├── AccountController.cs
-    │   ├── AdminController.cs
-    │   ├── ProductosController.cs
-    │   ├── CategoriasController.cs
-    │   ├── UnidadesMedidaController.cs
-    │   ├── AlmacenesController.cs
-    │   ├── MovimientosController.cs
-    │   ├── ConsignacionesController.cs
-    │   ├── ProveedoresController.cs
-    │   ├── ReportesController.cs
-    │   └── GraficosController.cs
-    ├── Views/
-    │   ├── Home/
-    │   ├── Account/
-    │   ├── Admin/
-    │   ├── Productos/
-    │   ├── Categorias/
-    │   ├── UnidadesMedida/
-    │   ├── Almacenes/
-    │   ├── Movimientos/
-    │   ├── Consignaciones/
-    │   ├── Proveedores/
-    │   ├── Reportes/
-    │   ├── Graficos/
-    │   └── Shared/
-    └── wwwroot/
-🛠️ Tecnologías Utilizadas
-Tecnología	Uso
-.NET 8.0	Framework principal
-ASP.NET Core MVC 8.0	Aplicación web
-Entity Framework Core 8.0	ORM
-ASP.NET Core Identity 8.0	Autenticación y roles
-SQLite	Base de datos (archivo único, sin servidor)
-Bootstrap 5.3	Framework CSS responsivo
-Bootstrap Icons 1.11	Iconografía
-Chart.js 4.4	Gráficos estadísticos dinámicos
-ClosedXML	Generación de reportes Excel
-QuestPDF	Generación de reportes PDF
-BCrypt.Net	Hash seguro de contraseñas
-📋 Requisitos Previos
-.NET 8 SDK
+├── 📁 InventarioWeb.Core/            # Dominio: entidades, DTOs, interfaces, mappings y constantes
+├── 📁 InventarioWeb.Application/     # Servicios de aplicación y lógica de negocio
+├── 📁 InventarioWeb.Infrastructure/  # EF Core, repositorios, migraciones y generación de reportes
+├── 📁 InventarioWeb.Api/             # API REST con endpoints minimal, JWT y Swagger
+└── 📁 InventarioWeb.BlazorApp/       # Cliente Blazor WebAssembly (consume la API)
+```
 
-Visual Studio 2022 o VS Code
+La API expone todos los módulos del sistema y el cliente Blazor consume esos endpoints mediante `HttpClient` con el token JWT adjunto automáticamente.
 
-Nota: No necesitas instalar ningún servidor de base de datos. SQLite se almacena en un archivo local.
+## 🛠️ Tecnologías Utilizadas
 
-⚡ Instalación Rápida
-1. Clonar el repositorio
-bash
-git clone https://github.com/tu-usuario/sistema-inventario-web.git
-cd sistema-inventario-web
-2. Ejecutar la aplicación
-bash
-cd InventarioWeb.Web
-dotnet run
-La base de datos SQLite se crea automáticamente con datos de prueba.
+| Tecnología | Uso |
+|---|---|
+| .NET 8.0 | Framework principal |
+| ASP.NET Core Web API 8.0 | API REST |
+| Blazor WebAssembly 8.0 | Cliente web |
+| Entity Framework Core 8.0 | ORM |
+| Pomelo.EntityFrameworkCore.MySql | Proveedor MySQL |
+| ASP.NET Core Identity 8.0 | Usuarios y roles |
+| JWT Bearer | Autenticación de la API |
+| MySQL 8 | Base de datos |
+| Swagger / Swashbuckle | Documentación de la API |
+| Bootstrap 5.3 / Bootstrap Icons | Interfaz del cliente |
+| Chart.js 4.4 | Gráficos estadísticos |
+| ClosedXML | Reportes Excel |
+| QuestPDF | Reportes PDF |
+| BCrypt.Net | Hash seguro de contraseñas |
 
-3. Acceder al sistema
-text
-http://localhost:5000
-👥 Usuarios de Prueba
-Rol	Email	Contraseña	Permisos
-Admin	admin@inventario.com	Admin123!	Acceso total, gestión de usuarios
-Gerente	gerente@inventario.com	Gerente123!	Gestión de productos, precios, almacenes, consignaciones
-Operador	operador@inventario.com	Operador123!	Registro de movimientos y consignaciones
-Consulta	consulta@inventario.com	Consulta123!	Solo lectura
-💰 Lógica de Precios
-Estructura de Precios
+## 📋 Requisitos Previos
+
+- .NET 8 SDK
+- MySQL 8 en ejecución (por defecto `localhost:3306`)
+- Visual Studio 2022, VS Code o Rider
+
+## ⚡ Puesta en Marcha
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/miguelcavada/InventarioWeb.git
+cd InventarioWeb
+```
+
+### 2. Configurar la cadena de conexión
+
+Edita `InventarioWeb.Api/appsettings.json`:
+
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Server=localhost;Port=3306;Database=InventarioDB;User=root;Password=root;"
+}
+```
+
+### 3. Crear la base de datos (si no existe)
+
+La API aplica las migraciones automáticamente, pero la detección de la versión de MySQL necesita que la base exista:
+
+```sql
+CREATE DATABASE IF NOT EXISTS InventarioDB CHARACTER SET utf8mb4;
+```
+
+### 4. Ejecutar la API
+
+```bash
+dotnet run --project InventarioWeb.Api
+```
+
+- API: `http://localhost:5242`
+- Swagger: `http://localhost:5242/swagger`
+
+### 5. Ejecutar el cliente Blazor
+
+```bash
+dotnet run --project InventarioWeb.BlazorApp
+```
+
+- Cliente: `http://localhost:5215`
+
+La URL de la API se configura en `InventarioWeb.BlazorApp/wwwroot/appsettings.json`:
+
+```json
+{
+  "ApiBaseUrl": "http://localhost:5242"
+}
+```
+
+## 👥 Usuarios de Prueba
+
+| Rol | Email | Contraseña | Permisos |
+|---|---|---|---|
+| Admin | admin@inventario.com | Admin123! | Acceso total, gestión de usuarios |
+| Gerente | gerente@inventario.com | Gerente123! | Productos, precios, almacenes, consignaciones, reportes |
+| Operador | operador@inventario.com | Operador123! | Registro de movimientos y consignaciones |
+| Consulta | consulta@inventario.com | Consulta123! | Solo lectura |
+
+## 💰 Lógica de Precios
+
 Cada producto maneja:
 
-PrecioCosto (opcional): Costo de compra/fabricación
+- `PrecioCosto` (opcional): costo de compra/fabricación
+- `PrecioVentaMinorista` (obligatorio): precio de venta al por menor
+- `PrecioVentaMayorista` (opcional): precio de venta al por mayor
 
-PrecioVentaMinorista (obligatorio): Precio de venta al por menor
+Márgenes de ganancia:
 
-PrecioVentaMayorista (opcional): Precio de venta al por mayor
+- Margen Minorista: `((PrecioMinorista - Costo) / Costo) × 100`
+- Margen Mayorista: `((PrecioMayorista - Costo) / Costo) × 100`
+- Colores: verde ≥ 30 %, amarillo 15–29 %, rojo < 15 %, gris sin costo
 
-Márgenes de Ganancia
-Margen Minorista: ((PrecioMinorista - Costo) / Costo) × 100
+Cada modificación de precios queda registrada en el historial (precios anteriores y nuevos, variación, motivo, fecha y usuario).
 
-Margen Mayorista: ((PrecioMayorista - Costo) / Costo) × 100
+## 🤝 Flujo de Consignaciones
 
-Colores: Verde ≥ 30%, Amarillo 15-29%, Rojo < 15%, Gris sin costo
+1. Crear consignación: seleccionar almacén, ingresar vendedor y agregar productos
+2. El sistema genera la salida automática del almacén
+3. Registrar ventas producto por producto
+4. Registrar devoluciones producto por producto
+5. El sistema genera la entrada automática al almacén
+6. Estados: Pendiente → Parcial → Completada
 
-Historial de Cambios
-Registro automático de cada modificación de precios
+## 🔐 Permisos por Rol
 
-Almacena: precios anteriores, nuevos, variación, motivo, fecha y usuario
+| Módulo | Consulta | Operador | Gerente | Admin |
+|---|:---:|:---:|:---:|:---:|
+| Dashboard | ✅ | ✅ | ✅ | ✅ |
+| Productos (ver) | ✅ | ✅ | ✅ | ✅ |
+| Productos (crear/editar) | ❌ | ❌ | ✅ | ✅ |
+| Productos (eliminar) | ❌ | ❌ | ❌ | ✅ |
+| Cambiar precios | ❌ | ❌ | ✅ | ✅ |
+| Movimientos (ver) | ✅ | ✅ | ✅ | ✅ |
+| Movimientos (crear) | ❌ | ✅ | ✅ | ✅ |
+| Traslados | ❌ | ❌ | ✅ | ✅ |
+| Consignaciones (ver) | ✅ | ✅ | ✅ | ✅ |
+| Consignaciones (gestionar) | ❌ | ✅ | ✅ | ✅ |
+| Almacenes (ver) | ✅ | ✅ | ✅ | ✅ |
+| Almacenes (gestionar) | ❌ | ❌ | ✅ | ✅ |
+| Proveedores (ver) | ✅ | ✅ | ✅ | ✅ |
+| Proveedores (gestionar) | ❌ | ❌ | ✅ | ✅ |
+| Categorías/Unidades (gestionar) | ❌ | ❌ | ✅ | ✅ |
+| Reportes/Gráficos | ✅ | ✅ | ✅ | ✅ |
+| Usuarios | ❌ | ❌ | ❌ | ✅ |
 
-🤝 Flujo de Consignaciones
-Crear consignación: Seleccionar almacén, ingresar vendedor, agregar productos
+## 🗄️ Base de Datos y Migraciones
 
-Sistema genera salida automática del almacén
+La API inicializa la base de datos con `DatabaseInitializer`, que:
 
-Registrar ventas: Producto por producto, cantidad vendida
+- Aplica las migraciones de EF Core pendientes.
+- Si encuentra una base creada anteriormente con `EnsureCreated` (tablas sin `__EFMigrationsHistory`), registra el esquema actual como línea base para no recrear tablas existentes.
 
-Registrar devoluciones: Producto por producto, cantidad devuelta
+Comandos útiles:
 
-Sistema genera entrada automática al almacén
+```bash
+# Listar migraciones
+dotnet ef migrations list --project InventarioWeb.Infrastructure --startup-project InventarioWeb.Api
 
-Estados: Pendiente → Parcial → Completada
+# Crear una migración
+dotnet ef migrations add NombreMigracion --project InventarioWeb.Infrastructure --startup-project InventarioWeb.Api
 
-📊 Permisos por Rol
-Módulo	Consulta	Operador	Gerente	Admin
-Dashboard	✅	✅	✅	✅
-Productos (ver)	✅	✅	✅	✅
-Productos (crear/editar)	❌	❌	✅	✅
-Productos (eliminar)	❌	❌	❌	✅
-Cambiar precios	❌	❌	✅	✅
-Movimientos (ver)	✅	✅	✅	✅
-Movimientos (crear)	❌	✅	✅	✅
-Traslados	❌	❌	✅	✅
-Consignaciones (ver)	✅	✅	✅	✅
-Consignaciones (gestionar)	❌	✅	✅	✅
-Almacenes (ver)	✅	✅	✅	✅
-Almacenes (gestionar)	❌	❌	✅	✅
-Proveedores (ver)	✅	✅	✅	✅
-Proveedores (gestionar)	❌	❌	✅	✅
-Categorías/Unidades (gestionar)	❌	❌	✅	✅
-Reportes/Gráficos	✅	✅	✅	✅
-Usuarios	❌	❌	❌	✅
-📦 Publicación
-bash
-dotnet publish -c Release -o ./publicado
-cd publicado
-dotnet InventarioWeb.Web.dll
-📄 Licencia
+# Aplicar migraciones manualmente
+dotnet ef database update --project InventarioWeb.Infrastructure --startup-project InventarioWeb.Api
+```
+
+## 📦 Publicación
+
+```bash
+dotnet publish InventarioWeb.Api -c Release -o ./publish/api
+dotnet publish InventarioWeb.BlazorApp -c Release -o ./publish/blazor
+```
+
+## 📄 Licencia
+
 MIT
 
-📧 Contacto
-Project Link: https://github.com/miguelcavada/sistema-inventario-web
+## 📧 Contacto
+
+Project Link: https://github.com/miguelcavada/InventarioWeb
