@@ -1,4 +1,5 @@
 ﻿using InventarioWeb.Application.Services;
+using InventarioWeb.Core.Constants;
 using InventarioWeb.Core.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
@@ -51,6 +52,7 @@ public static class ProductosEndpoints
                     new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("CreateProducto")
         .WithDescription("Crea un nuevo producto");
 
@@ -65,6 +67,7 @@ public static class ProductosEndpoints
                 ? Results.Ok(new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("UpdateProducto")
         .WithDescription("Actualiza un producto existente");
 
@@ -78,6 +81,7 @@ public static class ProductosEndpoints
                 ? Results.Ok(new { success = true, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.AdminOnly))
         .WithName("DeleteProducto")
         .WithDescription("Elimina un producto");
 
@@ -106,6 +110,7 @@ public static class ProductosEndpoints
                 ? Results.Ok(new { success = true, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("CambiarPrecio")
         .WithDescription("Cambia los precios de un producto");
     }

@@ -1,4 +1,5 @@
-﻿using InventarioWeb.Core.DTOs;
+﻿using InventarioWeb.Core.Constants;
+using InventarioWeb.Core.DTOs;
 using InventarioWeb.Infrastructure.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -45,6 +46,7 @@ public static class UnidadesMedidaEndpoints
                     new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("CreateUnidadMedida")
         .WithDescription("Crea una nueva unidad de medida");
 
@@ -58,6 +60,7 @@ public static class UnidadesMedidaEndpoints
                 ? Results.Ok(new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("UpdateUnidadMedida")
         .WithDescription("Actualiza una unidad de medida");
     }

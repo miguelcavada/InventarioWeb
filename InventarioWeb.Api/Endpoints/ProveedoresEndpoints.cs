@@ -1,4 +1,5 @@
-﻿using InventarioWeb.Core.DTOs;
+﻿using InventarioWeb.Core.Constants;
+using InventarioWeb.Core.DTOs;
 using InventarioWeb.Infrastructure.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -47,6 +48,7 @@ public static class ProveedoresEndpoints
                     new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("CreateProveedor")
         .WithDescription("Crea un nuevo proveedor");
 
@@ -60,6 +62,7 @@ public static class ProveedoresEndpoints
                 ? Results.Ok(new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("UpdateProveedor")
         .WithDescription("Actualiza un proveedor");
 
@@ -72,6 +75,7 @@ public static class ProveedoresEndpoints
                 ? Results.Ok(new { success = true, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.AdminOnly))
         .WithName("DeleteProveedor")
         .WithDescription("Elimina un proveedor");
     }

@@ -1,4 +1,5 @@
-﻿using InventarioWeb.Core.DTOs;
+﻿using InventarioWeb.Core.Constants;
+using InventarioWeb.Core.DTOs;
 using InventarioWeb.Infrastructure.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,7 +10,7 @@ public static class MovimientosEndpoints
     public static void MapMovimientosEndpoints(this WebApplication app)
     {
         var api = app.MapGroup("/api/movimientos")
-            .RequireAuthorization()
+            .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente, Roles.Operador))
             .WithTags("Movimientos")
             .WithOpenApi();
 

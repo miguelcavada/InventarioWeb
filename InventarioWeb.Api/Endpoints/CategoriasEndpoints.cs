@@ -1,4 +1,5 @@
-﻿using InventarioWeb.Core.DTOs;
+﻿using InventarioWeb.Core.Constants;
+using InventarioWeb.Core.DTOs;
 using InventarioWeb.Infrastructure.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -57,6 +58,7 @@ public static class CategoriasEndpoints
                     new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("CreateCategoria")
         .WithDescription("Crea una nueva categoría");
 
@@ -70,6 +72,7 @@ public static class CategoriasEndpoints
                 ? Results.Ok(new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("UpdateCategoria")
         .WithDescription("Actualiza una categoría");
 
@@ -82,6 +85,7 @@ public static class CategoriasEndpoints
                 ? Results.Ok(new { success = true, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.AdminOnly))
         .WithName("DeleteCategoria")
         .WithDescription("Elimina una categoría");
     }

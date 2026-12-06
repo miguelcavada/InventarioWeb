@@ -1,4 +1,5 @@
-﻿using InventarioWeb.Core.DTOs;
+﻿using InventarioWeb.Core.Constants;
+using InventarioWeb.Core.DTOs;
 using InventarioWeb.Infrastructure.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -61,6 +62,7 @@ public static class AlmacenesEndpoints
                     new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("CreateAlmacen")
         .WithDescription("Crea un nuevo almacén");
 
@@ -75,6 +77,7 @@ public static class AlmacenesEndpoints
                 ? Results.Ok(new { success = true, data = result.Data, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente))
         .WithName("UpdateAlmacen")
         .WithDescription("Actualiza un almacén");
 
@@ -88,6 +91,7 @@ public static class AlmacenesEndpoints
                 ? Results.Ok(new { success = true, message = result.SuccessMessage })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });
         })
+        .RequireAuthorization(p => p.RequireRole(Roles.AdminOnly))
         .WithName("DeleteAlmacen")
         .WithDescription("Elimina un almacén");
     }

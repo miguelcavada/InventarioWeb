@@ -1,4 +1,5 @@
 ﻿using InventarioWeb.Application.Services;
+using InventarioWeb.Core.Constants;
 using InventarioWeb.Core.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,7 +10,7 @@ public static class ConsignacionesEndpoints
     public static void MapConsignacionesEndpoints(this WebApplication app)
     {
         var api = app.MapGroup("/api/consignaciones")
-            .RequireAuthorization()
+            .RequireAuthorization(p => p.RequireRole(Roles.Admin, Roles.Gerente, Roles.Operador))
             .WithTags("Consignaciones")
             .WithOpenApi();
 
