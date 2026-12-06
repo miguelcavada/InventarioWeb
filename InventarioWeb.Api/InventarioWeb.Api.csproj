@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>inventarioweb-api-6f2c9a41-8d3e-4b57-9c21-7a5e0d4b8f13</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

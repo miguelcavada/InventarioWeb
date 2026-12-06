@@ -47,6 +47,7 @@ jobs:
         env:
           ASPNETCORE_ENVIRONMENT: Development
           ConnectionStrings__DefaultConnection: Server=127.0.0.1;Port=3306;Database=InventarioDB_CI;User=root;Password=root;
+          Jwt__Key: ci-only-jwt-key-change-me-0123456789abcdef
         run: |
           nohup dotnet run --project InventarioWeb.Api --no-build -c Release -- --urls http://127.0.0.1:5242 > api.log 2>&1 &
           echo $! > api.pid

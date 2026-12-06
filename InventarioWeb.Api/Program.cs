@@ -17,11 +17,20 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // ===== CORS =====
-builder.Services.AddCors(options => 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+
+if (!builder.Environment.IsDevelopment() && allowedOrigins.Length == 0)
+{
+    throw new InvalidOperationException(
+        "Falta la configuracion 'Cors:AllowedOrigins'. Define las URLs del cliente Blazor en produccion " +
+        "(por ejemplo, la variable de entorno 'Cors__AllowedOrigins__0=https://app.ejemplo.com').");
+}
+
+builder.Services.AddCors(options =>
 {
     options.AddPolicy("BlazorPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:5215", "https://localhost:5215") // URL de BlazorApp
+        policy.WithOrigins(allowedOrigins) // Origenes permitidos del cliente Blazor
               .AllowAnyMethod()
               .AllowAnyHeader()
               .WithExposedHeaders("Content-Disposition")
@@ -40,6 +49,13 @@ builder.Services.AddCors(options =>
 
 // ===== BASE DE DATOS MYSQL =====
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Falta la cadena de conexion 'ConnectionStrings:DefaultConnection'. " +
+        "En desarrollo ejecuta 'dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"...\"'; " +
+        "en produccion define la variable de entorno 'ConnectionStrings__DefaultConnection'.");
+}
 var serverVersion = ServerVersion.AutoDetect(connectionString); // Cambia seg�n tu versi�n de MySQL
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -71,7 +87,15 @@ builder.Services.AddIdentity<InventarioWeb.Core.Entities.ApplicationUser, Invent
 .AddDefaultTokenProviders();
 
 // ===== JWT =====
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "ClaveSuperSecreta12345678901234567890Minimo32Caracteres";
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException(
+        "Falta la configuracion 'Jwt:Key' o tiene menos de 32 caracteres. " +
+        "En desarrollo ejecuta 'dotnet user-secrets set \"Jwt:Key\" \"...\"'; " +
+        "en produccion define la variable de entorno 'Jwt__Key' con una clave aleatoria de al menos 32 caracteres.");
+}
+
 var key = Encoding.UTF8.GetBytes(jwtKey);
 
 builder.Services.AddAuthentication(options =>

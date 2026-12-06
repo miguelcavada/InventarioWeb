@@ -115,14 +115,27 @@ git clone https://github.com/miguelcavada/InventarioWeb.git
 cd InventarioWeb
 ```
 
-### 2. Configurar la cadena de conexión
+### 2. Configurar secretos (desarrollo)
 
-Edita `InventarioWeb.Api/appsettings.json`:
+`appsettings.json` no contiene secretos. En local se guardan con `user-secrets`, fuera del repositorio:
 
-```json
-"ConnectionStrings": {
-  "DefaultConnection": "Server=localhost;Port=3306;Database=InventarioDB;User=root;Password=root;"
-}
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=InventarioDB;User=root;Password=root;" --project InventarioWeb.Api
+dotnet user-secrets set "Jwt:Key" "<clave-aleatoria-de-al-menos-32-caracteres>" --project InventarioWeb.Api
+```
+
+Para generar una clave aleatoria:
+
+```bash
+# Linux / macOS
+openssl rand -base64 48
+```
+
+```powershell
+# Windows PowerShell
+$b = New-Object byte[] 48
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+[Convert]::ToBase64String($b)
 ```
 
 ### 3. Crear la base de datos (si no existe)
@@ -157,6 +170,37 @@ La URL de la API se configura en `InventarioWeb.BlazorApp/wwwroot/appsettings.js
   "ApiBaseUrl": "http://localhost:5242"
 }
 ```
+
+## 🔐 Configuración de producción
+
+La API lee la configuración de variables de entorno, que tienen prioridad sobre `appsettings.json`. En el servidor define:
+
+| Variable | Ejemplo | Obligatoria |
+|---|---|---|
+| `ASPNETCORE_ENVIRONMENT` | `Production` | Sí |
+| `ConnectionStrings__DefaultConnection` | `Server=localhost;Port=3306;Database=InventarioDB;User=inventario;Password=...;` | Sí |
+| `Jwt__Key` | Clave aleatoria de al menos 32 caracteres | Sí |
+| `Cors__AllowedOrigins__0` | `https://inventario.ejemplo.com` | Sí en `Production` |
+| `Jwt__Issuer` | `InventarioAPI` | No (tiene valor por defecto) |
+| `Jwt__Audience` | `InventarioApp` | No (tiene valor por defecto) |
+
+Ejemplo en Linux (systemd, Docker o similar):
+
+```bash
+export ASPNETCORE_ENVIRONMENT=Production
+export ConnectionStrings__DefaultConnection="Server=localhost;Port=3306;Database=InventarioDB;User=inventario;Password=...;"
+export Jwt__Key="$(openssl rand -base64 48)"
+export Cors__AllowedOrigins__0="https://inventario.ejemplo.com"
+dotnet InventarioWeb.Api.dll
+```
+
+Recomendaciones:
+
+- Usa un usuario MySQL dedicado con permisos solo sobre `InventarioDB`, no `root`.
+- **Rota `Jwt__Key`** si alguna vez estuvo en el repositorio: la clave anterior quedó en el historial de Git y los tokens emitidos con ella seguirán siendo válidos hasta que caduquen.
+- Publica el cliente Blazor por HTTPS y añade su origen exacto a `Cors__AllowedOrigins__0`.
+- Si usas Nginx, IIS o un balanceador, termina TLS allí y reenvía a Kestrel.
+- La API falla al arrancar con un mensaje claro si faltan la cadena de conexión, `Jwt:Key` o los orígenes CORS en producción.
 
 ## 👥 Usuarios de Prueba
 
