@@ -29,7 +29,7 @@ public class AlmacenService : IAlmacenService
         try
         {
             var almacenes = await _unitOfWork.Almacenes.GetAllAsync();
-            return Result<IEnumerable<AlmacenDto>>.Success(almacenes.Select(a => a.ToDto()));
+            return Result<IEnumerable<AlmacenDto>>.Success(almacenes.Where(a => a.Activo).Select(a => a.ToDto()));
         }
         catch (Exception ex)
         {
@@ -58,6 +58,7 @@ public class AlmacenService : IAlmacenService
         try
         {
             var stocks = await _unitOfWork.StockAlmacenes.GetStocksPorAlmacenAsync(almacenId);
+            stocks = stocks.Where(s => s.Producto == null || s.Producto.Activo);
             return Result<IEnumerable<StockAlmacenDto>>.Success(stocks.Select(s => s.ToDto()));
         }
         catch (Exception ex)
@@ -168,7 +169,7 @@ public class AlmacenService : IAlmacenService
 
             almacen.Activo = false;
             almacen.FechaModificacion = DateTime.Now;
-            await _unitOfWork.Almacenes.DeleteAsync(almacen);
+            await _unitOfWork.Almacenes.UpdateAsync(almacen);
             await _unitOfWork.CompleteAsync();
 
             return Result.Success("Almacén eliminado exitosamente");

@@ -73,7 +73,7 @@ public static class ProductosEndpoints
 
         // DELETE: api/productos/{id}
         api.MapDelete("/{id:int}", async (
-            [FromServices] ProductoService service,
+            [FromServices] IProductoService service,
             int id) =>
         {
             var result = await service.DeleteProductoAsync(id);

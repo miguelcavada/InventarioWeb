@@ -28,7 +28,7 @@ public class CategoriaService : ICategoriaService
         try
         {
             var categorias = await _unitOfWork.Categorias.GetCategoriasConProductosAsync();
-            return Result<IEnumerable<CategoriaDto>>.Success(categorias.Select(c => c.ToDto()));
+            return Result<IEnumerable<CategoriaDto>>.Success(categorias.Where(c => c.Activo).Select(c => c.ToDto()));
         }
         catch (Exception ex)
         {
@@ -121,7 +121,7 @@ public class CategoriaService : ICategoriaService
 
             categoria.Activo = false;
             categoria.FechaModificacion = DateTime.Now;
-            await _unitOfWork.Categorias.DeleteAsync(categoria);
+            await _unitOfWork.Categorias.UpdateAsync(categoria);
             await _unitOfWork.CompleteAsync();
 
             return Result.Success("Categoría eliminada exitosamente");

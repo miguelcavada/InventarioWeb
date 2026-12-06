@@ -36,6 +36,7 @@ public class ProductoService : IProductoService
         try
         {
             var productos = await _unitOfWork.Productos.GetProductosConCategoriaAsync();
+            productos = productos.Where(p => p.Activo);
 
             if (!string.IsNullOrEmpty(buscar))
             {
@@ -132,7 +133,7 @@ public class ProductoService : IProductoService
 
             producto.Activo = false;
             producto.FechaModificacion = DateTime.Now;
-            await _unitOfWork.Productos.DeleteAsync(producto);
+            await _unitOfWork.Productos.UpdateAsync(producto);
             await _unitOfWork.CompleteAsync();
 
             return Result.Success("Producto eliminado exitosamente");
@@ -249,6 +250,7 @@ public class ProductoService : IProductoService
         try
         {
             var productos = await _unitOfWork.Productos.GetProductosConCategoriaAsync();
+            productos = productos.Where(p => p.Activo);
 
             if (!string.IsNullOrEmpty(buscar))
             {

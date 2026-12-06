@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: InventarioDB_CI
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Dependencias de QuestPDF
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1 libfreetype6
+
+      - name: Restaurar
+        run: dotnet restore InventarioWeb.sln
+
+      - name: Compilar
+        run: dotnet build InventarioWeb.sln --no-restore -c Release
+
+      - name: Arrancar la API
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__DefaultConnection: Server=127.0.0.1;Port=3306;Database=InventarioDB_CI;User=root;Password=root;
+        run: |
+          nohup dotnet run --project InventarioWeb.Api --no-build -c Release -- --urls http://127.0.0.1:5242 > api.log 2>&1 &
+          echo $! > api.pid
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5242/api/productos || true)
+            if [ "$code" != "000" ]; then
+              echo "API disponible (HTTP $code)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "La API no arrancó"
+          cat api.log
+          exit 1
+
+      - name: Pruebas de humo
+        shell: pwsh
+        run: ./scripts/smoke-test.ps1 -BaseUrl http://127.0.0.1:5242
+
+      - name: Log de la API
+        if: failure()
+        run: cat api.log || true

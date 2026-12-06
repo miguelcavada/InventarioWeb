@@ -1,5 +1,7 @@
 # 📦 Sistema de Inventario Web
 
+[![CI](https://github.com/miguelcavada/InventarioWeb/actions/workflows/ci.yml/badge.svg)](https://github.com/miguelcavada/InventarioWeb/actions/workflows/ci.yml)
+
 Sistema de gestión de inventarios multi-almacén con soporte para consignaciones, compuesto por una **API REST** (ASP.NET Core 8 + JWT) y un **cliente Blazor WebAssembly**, siguiendo los principios de Clean Architecture y usando **MySQL 8**.
 
 ## 📋 Características Principales
@@ -219,6 +221,8 @@ La API inicializa la base de datos con `DatabaseInitializer`, que:
 - Aplica las migraciones de EF Core pendientes.
 - Si encuentra una base creada anteriormente con `EnsureCreated` (tablas sin `__EFMigrationsHistory`), registra el esquema actual como línea base para no recrear tablas existentes.
 
+Las eliminaciones de productos, categorías, almacenes y proveedores son **bajas lógicas** (`Activo = false`), de modo que se conserva el historial de movimientos, precios y consignaciones.
+
 Comandos útiles:
 
 ```bash
@@ -231,6 +235,25 @@ dotnet ef migrations add NombreMigracion --project InventarioWeb.Infrastructure 
 # Aplicar migraciones manualmente
 dotnet ef database update --project InventarioWeb.Infrastructure --startup-project InventarioWeb.Api
 ```
+
+## 🧪 Pruebas
+
+El repositorio incluye un script de pruebas de humo que recorre autenticación, lecturas, CRUD, movimientos, consignaciones, permisos por rol, bajas lógicas y descargas de reportes:
+
+```bash
+# Con la API en ejecución y una base de datos de pruebas
+pwsh ./scripts/smoke-test.ps1 -BaseUrl http://localhost:5242
+```
+
+También puedes indicar otras credenciales de administrador:
+
+```bash
+pwsh ./scripts/smoke-test.ps1 -BaseUrl http://localhost:5242 -AdminEmail admin@inventario.com -AdminPassword 'Admin123!'
+```
+
+El script crea sus propios registros con un prefijo único. Se recomienda ejecutarlo contra una base de datos vacía o de pruebas, no contra datos reales.
+
+El flujo de integración continua (`.github/workflows/ci.yml`) compila la solución y ejecuta estas pruebas contra un servicio MySQL 8 en cada push o pull request a `master`.
 
 ## 📦 Publicación
 
