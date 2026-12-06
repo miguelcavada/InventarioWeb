@@ -109,7 +109,7 @@ app.MapControllerRoute(
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await context.Database.EnsureCreatedAsync();
+    await DatabaseInitializer.MigrateAsync(context, scope.ServiceProvider.GetRequiredService<ILogger<Program>>());
 
     var seedService = scope.ServiceProvider.GetRequiredService<IIdentitySeedService>();
     await seedService.SeedAsync();

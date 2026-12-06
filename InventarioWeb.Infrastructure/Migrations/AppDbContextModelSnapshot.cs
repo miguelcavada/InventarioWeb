@@ -69,7 +69,7 @@ namespace InventarioWeb.Infrastructure.Migrations
 
                     b.HasIndex("ProductoId");
 
-                    b.ToTable("HistorialPrecios", (string)null);
+                    b.ToTable("HistorialPrecios");
                 });
 
             modelBuilder.Entity("InventarioWeb.Core.Entities.Almacen", b =>
@@ -124,7 +124,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                     b.HasIndex("Codigo")
                         .IsUnique();
 
-                    b.ToTable("Almacenes", (string)null);
+                    b.ToTable("Almacenes");
 
                     b.HasData(
                         new
@@ -134,7 +134,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Codigo = "ALM-CENTRAL",
                             Direccion = "Calle Principal #100",
                             Encargado = "Carlos López",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(241),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3251),
                             Nombre = "Almacén Central",
                             Telefono = "555-0101",
                             Tipo = "ALMACEN"
@@ -146,7 +146,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Codigo = "MER-NORTE",
                             Direccion = "Av. Norte #200",
                             Encargado = "María García",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(249),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3256),
                             Nombre = "Mercado Norte",
                             Telefono = "555-0202",
                             Tipo = "MERCADO"
@@ -158,7 +158,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Codigo = "MER-SUR",
                             Direccion = "Av. Sur #300",
                             Encargado = "Pedro Martínez",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(256),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3260),
                             Nombre = "Mercado Sur",
                             Telefono = "555-0303",
                             Tipo = "MERCADO"
@@ -170,7 +170,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Codigo = "MER-ESTE",
                             Direccion = "Calle Este #400",
                             Encargado = "Ana Rodríguez",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(263),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3264),
                             Nombre = "Mercado Este",
                             Telefono = "555-0404",
                             Tipo = "MERCADO"
@@ -182,7 +182,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Codigo = "ALM-SEC",
                             Direccion = "Zona Industrial #500",
                             Encargado = "Luis Sánchez",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(269),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3268),
                             Nombre = "Almacén Secundario",
                             Telefono = "555-0505",
                             Tipo = "ALMACEN"
@@ -329,7 +329,7 @@ namespace InventarioWeb.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categorias", (string)null);
+                    b.ToTable("Categorias");
 
                     b.HasData(
                         new
@@ -337,7 +337,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 1,
                             Activo = true,
                             Descripcion = "Dispositivos electrónicos y gadgets",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 538, DateTimeKind.Local).AddTicks(9635),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(2623),
                             Nombre = "Electrónicos"
                         },
                         new
@@ -345,7 +345,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 2,
                             Activo = true,
                             Descripcion = "Muebles de oficina y hogar",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 538, DateTimeKind.Local).AddTicks(9643),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(2628),
                             Nombre = "Muebles"
                         },
                         new
@@ -353,7 +353,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 3,
                             Activo = true,
                             Descripcion = "Suministros de oficina y papelería",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 538, DateTimeKind.Local).AddTicks(9649),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(2632),
                             Nombre = "Suministros"
                         },
                         new
@@ -361,7 +361,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 4,
                             Activo = true,
                             Descripcion = "Productos alimenticios y bebidas",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 538, DateTimeKind.Local).AddTicks(9655),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(2636),
                             Nombre = "Alimentos"
                         },
                         new
@@ -369,7 +369,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 5,
                             Activo = true,
                             Descripcion = "Productos de limpieza e higiene",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 538, DateTimeKind.Local).AddTicks(9661),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(2639),
                             Nombre = "Limpieza"
                         },
                         new
@@ -377,7 +377,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 6,
                             Activo = true,
                             Descripcion = "Herramientas y materiales de construcción",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 538, DateTimeKind.Local).AddTicks(9668),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(2643),
                             Nombre = "Ferretería"
                         });
                 });
@@ -442,7 +442,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                     b.HasIndex("NumeroConsignacion")
                         .IsUnique();
 
-                    b.ToTable("Consignaciones", (string)null);
+                    b.ToTable("Consignaciones");
                 });
 
             modelBuilder.Entity("InventarioWeb.Core.Entities.ConsignacionDetalle", b =>
@@ -486,7 +486,7 @@ namespace InventarioWeb.Infrastructure.Migrations
 
                     b.HasIndex("ProductoId");
 
-                    b.ToTable("ConsignacionDetalles", (string)null);
+                    b.ToTable("ConsignacionDetalles");
                 });
 
             modelBuilder.Entity("InventarioWeb.Core.Entities.ConversionUnidad", b =>
@@ -526,7 +526,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                     b.HasIndex("UnidadOrigenId", "UnidadDestinoId")
                         .IsUnique();
 
-                    b.ToTable("Conversiones", (string)null);
+                    b.ToTable("Conversiones");
 
                     b.HasData(
                         new
@@ -535,7 +535,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Descripcion = "1 Kg = 1000 g",
                             Factor = 1m,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(970),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3810),
                             UnidadDestinoId = 1,
                             UnidadOrigenId = 2
                         },
@@ -545,7 +545,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Descripcion = "1 L = 1000 ml",
                             Factor = 1000m,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(981),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3815),
                             UnidadDestinoId = 1,
                             UnidadOrigenId = 3
                         },
@@ -555,7 +555,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Descripcion = "1 Docena = 12 Unidades",
                             Factor = 12m,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(986),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3819),
                             UnidadDestinoId = 1,
                             UnidadOrigenId = 6
                         },
@@ -565,7 +565,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Descripcion = "1 Par = 2 Unidades",
                             Factor = 2m,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(992),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3822),
                             UnidadDestinoId = 1,
                             UnidadOrigenId = 7
                         },
@@ -575,7 +575,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Descripcion = "1 Caja = 24 Unidades",
                             Factor = 24m,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(998),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3825),
                             UnidadDestinoId = 1,
                             UnidadOrigenId = 5
                         });
@@ -634,7 +634,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                     b.HasIndex("NumeroDocumento")
                         .IsUnique();
 
-                    b.ToTable("Movimientos", (string)null);
+                    b.ToTable("Movimientos");
                 });
 
             modelBuilder.Entity("InventarioWeb.Core.Entities.MovimientoDetalle", b =>
@@ -672,7 +672,7 @@ namespace InventarioWeb.Infrastructure.Migrations
 
                     b.HasIndex("ProductoId");
 
-                    b.ToTable("MovimientoDetalles", (string)null);
+                    b.ToTable("MovimientoDetalles");
                 });
 
             modelBuilder.Entity("InventarioWeb.Core.Entities.Producto", b =>
@@ -697,6 +697,9 @@ namespace InventarioWeb.Infrastructure.Migrations
                     b.Property<string>("Descripcion")
                         .HasMaxLength(1000)
                         .HasColumnType("varchar(1000)");
+
+                    b.Property<DateTime?>("FechaCaducidad")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime(6)");
@@ -728,9 +731,11 @@ namespace InventarioWeb.Infrastructure.Migrations
                     b.HasIndex("Codigo")
                         .IsUnique();
 
+                    b.HasIndex("FechaCaducidad");
+
                     b.HasIndex("UnidadMedidaId");
 
-                    b.ToTable("Productos", (string)null);
+                    b.ToTable("Productos");
 
                     b.HasData(
                         new
@@ -740,7 +745,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 1,
                             Codigo = "ELE-001",
                             Descripcion = "Laptop HP 15.6 pulgadas, 8GB RAM, 256GB SSD",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(381),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3320),
                             Nombre = "Laptop HP 15\"",
                             PrecioCosto = 650.00m,
                             PrecioVentaMayorista = 799.99m,
@@ -754,7 +759,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 1,
                             Codigo = "ELE-002",
                             Descripcion = "Monitor Dell 24 pulgadas Full HD",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(391),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3326),
                             Nombre = "Monitor Dell 24\"",
                             PrecioCosto = 200.00m,
                             PrecioVentaMayorista = 299.99m,
@@ -768,7 +773,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 1,
                             Codigo = "ELE-003",
                             Descripcion = "Teclado inalámbrico Bluetooth multimedia",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(400),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3331),
                             Nombre = "Teclado Inalámbrico",
                             PrecioCosto = 25.00m,
                             PrecioVentaMayorista = 39.99m,
@@ -782,7 +787,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 1,
                             Codigo = "ELE-004",
                             Descripcion = "Mouse óptico USB ergonómico 1200dpi",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(408),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3336),
                             Nombre = "Mouse Óptico USB",
                             PrecioCosto = 10.00m,
                             PrecioVentaMayorista = 19.99m,
@@ -796,7 +801,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 1,
                             Codigo = "ELE-005",
                             Descripcion = "Audífonos inalámbricos con micrófono y cancelación de ruido",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(416),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3342),
                             Nombre = "Audífonos Bluetooth",
                             PrecioCosto = 35.00m,
                             PrecioVentaMayorista = 59.99m,
@@ -810,7 +815,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 2,
                             Codigo = "MUE-001",
                             Descripcion = "Escritorio de madera 120x60cm con cajones",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(425),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3348),
                             Nombre = "Escritorio Ejecutivo",
                             PrecioCosto = 250.00m,
                             PrecioVentaMayorista = 399.99m,
@@ -824,7 +829,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 2,
                             Codigo = "MUE-002",
                             Descripcion = "Silla ergonómica con soporte lumbar ajustable",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(433),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3352),
                             Nombre = "Silla de Oficina",
                             PrecioCosto = 150.00m,
                             PrecioVentaMayorista = 249.99m,
@@ -838,7 +843,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 2,
                             Codigo = "MUE-003",
                             Descripcion = "Estantería 5 niveles 180x90x40cm",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(441),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3357),
                             Nombre = "Estantería Metálica",
                             PrecioCosto = 100.00m,
                             PrecioVentaMayorista = 159.99m,
@@ -852,7 +857,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 2,
                             Codigo = "MUE-004",
                             Descripcion = "Archivador metálico con llave de seguridad",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(449),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3362),
                             Nombre = "Archivador 3 Cajones",
                             PrecioCosto = 80.00m,
                             PrecioVentaMayorista = 129.99m,
@@ -866,7 +871,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 3,
                             Codigo = "SUM-001",
                             Descripcion = "Resma de papel bond A4 500 hojas 75g",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(457),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3366),
                             Nombre = "Papel Bond A4",
                             PrecioCosto = 3.50m,
                             PrecioVentaMayorista = 5.99m,
@@ -880,7 +885,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 3,
                             Codigo = "SUM-002",
                             Descripcion = "Caja de 12 bolígrafos azules punto fino",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(467),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3372),
                             Nombre = "Bolígrafos Azules",
                             PrecioCosto = 2.00m,
                             PrecioVentaMayorista = 3.99m,
@@ -894,7 +899,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 3,
                             Codigo = "SUM-003",
                             Descripcion = "Cuaderno 100 hojas rayado tamaño carta",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(476),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3377),
                             Nombre = "Cuaderno Universitario",
                             PrecioCosto = 1.50m,
                             PrecioVentaMayorista = 2.99m,
@@ -908,7 +913,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 3,
                             Codigo = "SUM-004",
                             Descripcion = "Cartucho de tinta negra compatible HP",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(483),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3381),
                             Nombre = "Tinta para Impresora",
                             PrecioCosto = 15.00m,
                             PrecioVentaMayorista = 24.99m,
@@ -922,7 +927,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 3,
                             Codigo = "SUM-005",
                             Descripcion = "Cinta adhesiva transparente 12mm x 33m",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(491),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3388),
                             Nombre = "Cinta Adhesiva",
                             PrecioCosto = 0.50m,
                             PrecioVentaMayorista = 0.99m,
@@ -936,7 +941,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 4,
                             Codigo = "ALI-001",
                             Descripcion = "Café molido premium 500g",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(498),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3392),
                             Nombre = "Café Molido",
                             PrecioCosto = 8.00m,
                             PrecioVentaMayorista = 11.99m,
@@ -950,7 +955,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 4,
                             Codigo = "ALI-002",
                             Descripcion = "Azúcar blanca refinada 1Kg",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(506),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3397),
                             Nombre = "Azúcar Blanca",
                             PrecioCosto = 1.00m,
                             PrecioVentaMayorista = 1.99m,
@@ -964,7 +969,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 4,
                             Codigo = "ALI-003",
                             Descripcion = "Botella de agua mineral sin gas 500ml",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(514),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3402),
                             Nombre = "Agua Mineral",
                             PrecioCosto = 0.30m,
                             PrecioVentaMayorista = 0.75m,
@@ -978,7 +983,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 4,
                             Codigo = "ALI-004",
                             Descripcion = "Paquete de galletas surtidas 400g",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(522),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3469),
                             Nombre = "Galletas Surtidas",
                             PrecioCosto = 2.50m,
                             PrecioVentaMayorista = 3.99m,
@@ -992,7 +997,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 5,
                             Codigo = "LIM-001",
                             Descripcion = "Detergente líquido multiusos 1L",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(530),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3475),
                             Nombre = "Detergente Líquido",
                             PrecioCosto = 2.00m,
                             PrecioVentaMayorista = 3.99m,
@@ -1006,7 +1011,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 5,
                             Codigo = "LIM-002",
                             Descripcion = "Cloro concentrado 1L",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(537),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3480),
                             Nombre = "Cloro Concentrado",
                             PrecioCosto = 1.00m,
                             PrecioVentaMayorista = 1.99m,
@@ -1020,7 +1025,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 5,
                             Codigo = "LIM-003",
                             Descripcion = "Paquete de 4 rollos doble hoja",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(546),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3485),
                             Nombre = "Papel Higiénico",
                             PrecioCosto = 1.50m,
                             PrecioVentaMayorista = 2.99m,
@@ -1034,7 +1039,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 5,
                             Codigo = "LIM-004",
                             Descripcion = "Jabón líquido antibacterial 500ml",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(553),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3492),
                             Nombre = "Jabón de Manos",
                             PrecioCosto = 2.00m,
                             PrecioVentaMayorista = 3.49m,
@@ -1048,7 +1053,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 6,
                             Codigo = "FER-001",
                             Descripcion = "Martillo de acero forjado mango de madera",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(561),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3498),
                             Nombre = "Martillo de Acero",
                             PrecioCosto = 8.00m,
                             PrecioVentaMayorista = 12.99m,
@@ -1062,7 +1067,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 6,
                             Codigo = "FER-002",
                             Descripcion = "Cinta métrica retráctil 5 metros",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(569),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3506),
                             Nombre = "Cinta Métrica 5m",
                             PrecioCosto = 3.00m,
                             PrecioVentaMayorista = 5.99m,
@@ -1076,7 +1081,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             CategoriaId = 6,
                             Codigo = "FER-003",
                             Descripcion = "Cable eléctrico calibre 12 por metro",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(577),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3514),
                             Nombre = "Cable Eléctrico #12",
                             PrecioCosto = 0.50m,
                             PrecioVentaMayorista = 0.99m,
@@ -1125,7 +1130,7 @@ namespace InventarioWeb.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Proveedores", (string)null);
+                    b.ToTable("Proveedores");
 
                     b.HasData(
                         new
@@ -1134,7 +1139,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Direccion = "Av. Tecnológica #100",
                             Email = "ventas@techsupply.com",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(898),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3762),
                             Nombre = "TechSupply S.A.",
                             RUC = "12345678901",
                             Telefono = "555-1001"
@@ -1145,7 +1150,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Direccion = "Calle Carpinteros #200",
                             Email = "info@mueblesymas.com",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(905),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3766),
                             Nombre = "Muebles & Más",
                             RUC = "23456789012",
                             Telefono = "555-1002"
@@ -1156,7 +1161,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Direccion = "Av. Papel #300",
                             Email = "pedidos@distpapelera.com",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(910),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3770),
                             Nombre = "Distribuidora Papelera",
                             RUC = "34567890123",
                             Telefono = "555-1003"
@@ -1167,7 +1172,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Direccion = "Zona Industrial #400",
                             Email = "contacto@alimentosdelsur.com",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(915),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3773),
                             Nombre = "Alimentos del Sur",
                             RUC = "45678901234",
                             Telefono = "555-1004"
@@ -1178,7 +1183,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Activo = true,
                             Direccion = "Parque Industrial #500",
                             Email = "ventas@cleanpro.com",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(921),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3776),
                             Nombre = "CleanPro S.A.",
                             RUC = "56789012345",
                             Telefono = "555-1005"
@@ -1228,7 +1233,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                     b.HasIndex("ProductoId", "AlmacenId")
                         .IsUnique();
 
-                    b.ToTable("StockAlmacenes", (string)null);
+                    b.ToTable("StockAlmacenes");
 
                     b.HasData(
                         new
@@ -1236,7 +1241,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 1,
                             Activo = true,
                             AlmacenId = 1,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(650),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3582),
                             ProductoId = 1,
                             StockActual = 15,
                             StockMaximo = 30,
@@ -1248,7 +1253,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 2,
                             Activo = true,
                             AlmacenId = 1,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(656),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3588),
                             ProductoId = 2,
                             StockActual = 10,
                             StockMaximo = 20,
@@ -1260,7 +1265,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 3,
                             Activo = true,
                             AlmacenId = 1,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(661),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3594),
                             ProductoId = 3,
                             StockActual = 50,
                             StockMaximo = 100,
@@ -1272,7 +1277,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 4,
                             Activo = true,
                             AlmacenId = 1,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(667),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3599),
                             ProductoId = 4,
                             StockActual = 75,
                             StockMaximo = 150,
@@ -1284,7 +1289,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 5,
                             Activo = true,
                             AlmacenId = 1,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(674),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3605),
                             ProductoId = 5,
                             StockActual = 30,
                             StockMaximo = 60,
@@ -1296,7 +1301,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 6,
                             Activo = true,
                             AlmacenId = 1,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(679),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3611),
                             ProductoId = 6,
                             StockActual = 5,
                             StockMaximo = 10,
@@ -1308,7 +1313,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 7,
                             Activo = true,
                             AlmacenId = 1,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(686),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3617),
                             ProductoId = 7,
                             StockActual = 8,
                             StockMaximo = 15,
@@ -1320,7 +1325,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 8,
                             Activo = true,
                             AlmacenId = 1,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(692),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3622),
                             ProductoId = 8,
                             StockActual = 4,
                             StockMaximo = 8,
@@ -1332,7 +1337,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 9,
                             Activo = true,
                             AlmacenId = 1,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(697),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3627),
                             ProductoId = 9,
                             StockActual = 6,
                             StockMaximo = 12,
@@ -1344,7 +1349,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 10,
                             Activo = true,
                             AlmacenId = 2,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(703),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3632),
                             ProductoId = 1,
                             StockActual = 3,
                             StockMaximo = 10,
@@ -1356,7 +1361,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 11,
                             Activo = true,
                             AlmacenId = 2,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(708),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3638),
                             ProductoId = 2,
                             StockActual = 2,
                             StockMaximo = 5,
@@ -1368,7 +1373,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 12,
                             Activo = true,
                             AlmacenId = 2,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(752),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3643),
                             ProductoId = 4,
                             StockActual = 20,
                             StockMaximo = 40,
@@ -1380,7 +1385,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 13,
                             Activo = true,
                             AlmacenId = 2,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(759),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3648),
                             ProductoId = 19,
                             StockActual = 60,
                             StockMaximo = 120,
@@ -1392,7 +1397,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 14,
                             Activo = true,
                             AlmacenId = 2,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(764),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3653),
                             ProductoId = 20,
                             StockActual = 45,
                             StockMaximo = 90,
@@ -1404,7 +1409,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 15,
                             Activo = true,
                             AlmacenId = 2,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(770),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3657),
                             ProductoId = 21,
                             StockActual = 90,
                             StockMaximo = 180,
@@ -1416,7 +1421,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 16,
                             Activo = true,
                             AlmacenId = 3,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(775),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3663),
                             ProductoId = 10,
                             StockActual = 100,
                             StockMaximo = 200,
@@ -1428,7 +1433,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 17,
                             Activo = true,
                             AlmacenId = 3,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(780),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3669),
                             ProductoId = 11,
                             StockActual = 80,
                             StockMaximo = 150,
@@ -1440,7 +1445,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 18,
                             Activo = true,
                             AlmacenId = 3,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(786),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3673),
                             ProductoId = 12,
                             StockActual = 150,
                             StockMaximo = 300,
@@ -1452,7 +1457,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 19,
                             Activo = true,
                             AlmacenId = 4,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(792),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3677),
                             ProductoId = 15,
                             StockActual = 25,
                             StockMaximo = 50,
@@ -1464,7 +1469,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 20,
                             Activo = true,
                             AlmacenId = 4,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(797),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3680),
                             ProductoId = 16,
                             StockActual = 40,
                             StockMaximo = 80,
@@ -1476,7 +1481,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 21,
                             Activo = true,
                             AlmacenId = 4,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(803),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3684),
                             ProductoId = 17,
                             StockActual = 200,
                             StockMaximo = 400,
@@ -1488,7 +1493,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 22,
                             Activo = true,
                             AlmacenId = 4,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(808),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3691),
                             ProductoId = 18,
                             StockActual = 30,
                             StockMaximo = 60,
@@ -1500,7 +1505,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 23,
                             Activo = true,
                             AlmacenId = 5,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(814),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3695),
                             ProductoId = 23,
                             StockActual = 12,
                             StockMaximo = 25,
@@ -1512,7 +1517,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 24,
                             Activo = true,
                             AlmacenId = 5,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(820),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3699),
                             ProductoId = 24,
                             StockActual = 20,
                             StockMaximo = 40,
@@ -1524,7 +1529,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 25,
                             Activo = true,
                             AlmacenId = 5,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(825),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3702),
                             ProductoId = 25,
                             StockActual = 100,
                             StockMaximo = 200,
@@ -1566,7 +1571,7 @@ namespace InventarioWeb.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UnidadesMedida", (string)null);
+                    b.ToTable("UnidadesMedida");
 
                     b.HasData(
                         new
@@ -1575,7 +1580,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Abreviatura = "U",
                             Activo = true,
                             Descripcion = "Unidad individual",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(69),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3066),
                             Nombre = "Unidad"
                         },
                         new
@@ -1584,7 +1589,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Abreviatura = "Kg",
                             Activo = true,
                             Descripcion = "Peso en kilogramos",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(76),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3072),
                             Nombre = "Kilogramo"
                         },
                         new
@@ -1593,7 +1598,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Abreviatura = "L",
                             Activo = true,
                             Descripcion = "Volumen en litros",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(83),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3078),
                             Nombre = "Litro"
                         },
                         new
@@ -1602,7 +1607,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Abreviatura = "m",
                             Activo = true,
                             Descripcion = "Longitud en metros",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(89),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3084),
                             Nombre = "Metro"
                         },
                         new
@@ -1611,7 +1616,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Abreviatura = "Cja",
                             Activo = true,
                             Descripcion = "Caja o paquete cerrado",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(95),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3090),
                             Nombre = "Caja"
                         },
                         new
@@ -1620,7 +1625,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Abreviatura = "Doc",
                             Activo = true,
                             Descripcion = "Conjunto de 12 unidades",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(101),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3096),
                             Nombre = "Docena"
                         },
                         new
@@ -1629,7 +1634,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Abreviatura = "Par",
                             Activo = true,
                             Descripcion = "Conjunto de 2 unidades",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(107),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3102),
                             Nombre = "Par"
                         },
                         new
@@ -1638,7 +1643,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Abreviatura = "Rol",
                             Activo = true,
                             Descripcion = "Rollo completo",
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(113),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3107),
                             Nombre = "Rollo"
                         },
                         new
@@ -1646,7 +1651,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 9,
                             Abreviatura = "g",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(118),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3112),
                             Nombre = "Gramo"
                         },
                         new
@@ -1654,7 +1659,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 10,
                             Abreviatura = "ml",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(125),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3117),
                             Nombre = "Mililitro"
                         },
                         new
@@ -1662,7 +1667,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 11,
                             Abreviatura = "cm",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(130),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3123),
                             Nombre = "Centímetro"
                         },
                         new
@@ -1670,7 +1675,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 12,
                             Abreviatura = "mm",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(135),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3161),
                             Nombre = "Milímetro"
                         },
                         new
@@ -1678,7 +1683,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 13,
                             Abreviatura = "lb",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(141),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3166),
                             Nombre = "Libra"
                         },
                         new
@@ -1686,7 +1691,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 14,
                             Abreviatura = "oz",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(147),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3171),
                             Nombre = "Onza"
                         },
                         new
@@ -1694,7 +1699,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 15,
                             Abreviatura = "gal",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(153),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3178),
                             Nombre = "Galón"
                         },
                         new
@@ -1702,7 +1707,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 16,
                             Abreviatura = "ft",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(159),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3181),
                             Nombre = "Pie"
                         },
                         new
@@ -1710,7 +1715,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 17,
                             Abreviatura = "ton",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(164),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3184),
                             Nombre = "Tonelada"
                         },
                         new
@@ -1718,7 +1723,7 @@ namespace InventarioWeb.Infrastructure.Migrations
                             Id = 18,
                             Abreviatura = "cm3",
                             Activo = true,
-                            FechaCreacion = new DateTime(2026, 10, 1, 21, 28, 38, 539, DateTimeKind.Local).AddTicks(170),
+                            FechaCreacion = new DateTime(2026, 12, 6, 14, 3, 18, 65, DateTimeKind.Local).AddTicks(3188),
                             Nombre = "Centímetro Cúbico"
                         });
                 });
