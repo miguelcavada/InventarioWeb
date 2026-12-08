@@ -23,6 +23,9 @@ public class MovimientoDto
     [Display(Name = "Motivo de Salida")]
     public string? MotivoSalida { get; set; }
 
+    [Display(Name = "Tipo de Precio")]
+    public string TipoPrecio { get; set; } = "MINORISTA";
+
     public decimal Total { get; set; }
 
     [Required]

@@ -82,7 +82,7 @@ else
                     {
                         <div class="col-md-3">
                             <label class="form-label">Motivo</label>
-                            <InputSelect @bind-Value="model.MotivoSalida" class="form-select">
+                            <InputSelect @bind-Value="model.MotivoSalida" @bind-Value:after="RefrescarPrecio" class="form-select">
                                 <option value="VENTA">Venta al público</option>
                                 <option value="MERMA">Merma / producto dañado</option>
                                 <option value="DEVOLUCION">Devolución a proveedor</option>
@@ -90,6 +90,16 @@ else
                                 <option value="OTRO">Otro motivo</option>
                             </InputSelect>
                         </div>
+                        @if (model.MotivoSalida == "VENTA")
+                        {
+                            <div class="col-md-3">
+                                <label class="form-label">Tipo de precio</label>
+                                <InputSelect @bind-Value="model.TipoPrecio" @bind-Value:after="RefrescarPrecio" class="form-select">
+                                    <option value="MINORISTA">Minorista</option>
+                                    <option value="MAYORISTA">Mayorista</option>
+                                </InputSelect>
+                            </div>
+                        }
                     }
                     <div class="col-md-6">
                         <label class="form-label">Observación</label>
@@ -112,11 +122,11 @@ else
                 <div class="row g-2 align-items-end">
                     <div class="col-md-5">
                         <label class="form-label small text-muted">Producto</label>
-                        <select class="form-select" @bind="productoSeleccionadoId">
+                        <select class="form-select" @onchange="OnProductoSeleccionado">
                             <option value="0">-- Seleccione un producto --</option>
                             @foreach (var p in productos)
                             {
-                                <option value="@p.ProductoId">@p.Display</option>
+                                <option value="@p.ProductoId" selected="@(p.ProductoId == productoSeleccionadoId)">@p.Display</option>
                             }
                         </select>
                     </div>
@@ -125,8 +135,8 @@ else
                         <InputNumber @bind-Value="cantidad" class="form-control" step="0.01" />
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small text-muted">Precio</label>
-                        <input class="form-control" readonly value="@PrecioSugerido.ToString("N2")" />
+                        <label class="form-label small text-muted">Precio vigente</label>
+                        <input class="form-control" readonly value="@(cargandoPrecio ? "..." : PrecioSugerido.ToString("N2"))" />
                     </div>
                     <div class="col-md-3">
                         <button type="button" class="btn btn-success w-100" @onclick="AgregarLinea">
@@ -199,6 +209,8 @@ else
     private List<ProductoStock> productos = new();
     private List<Linea> lineas = new();
     private int productoSeleccionadoId;
+    private decimal? precioVigente;
+    private bool cargandoPrecio;
     private decimal cantidad = 1;
     private bool loading = true;
     private bool guardando;
@@ -219,7 +231,7 @@ else
     private ProductoStock? ProductoActual =>
         productos.FirstOrDefault(p => p.ProductoId == productoSeleccionadoId);
 
-    private decimal PrecioSugerido => ProductoActual is null ? 0 : CalcularPrecio(ProductoActual);
+    private decimal PrecioSugerido => precioVigente ?? 0;
 
     protected override async Task OnInitializedAsync()
     {
@@ -248,6 +260,7 @@ else
         lineas.Clear();
         productos = new();
         productoSeleccionadoId = 0;
+        precioVigente = null;
         avisoProductos = null;
 
         if (model.AlmacenOrigenId <= 0)
@@ -282,7 +295,7 @@ else
         }
     }
 
-    private void AgregarLinea()
+    private async Task AgregarLinea()
     {
         error = null;
 
@@ -308,7 +321,36 @@ else
             return;
         }
 
-        var precio = CalcularPrecio(producto);
+        // Se consulta el precio al agregar la línea para reflejar cualquier
+        // cambio de precio ocurrido mientras el formulario estaba abierto.
+        cargandoPrecio = true;
+        string? precioError = null;
+        try
+        {
+            var precioResult = await MovimientoService.ObtenerPrecioProductoAsync(
+                producto.ProductoId, model.Tipo, model.TipoPrecio, model.MotivoSalida);
+
+            if (!precioResult.Success || precioResult.Data is null || precioResult.Data.Precio <= 0)
+            {
+                precioError = precioResult.Error ?? "No se pudo obtener el precio vigente del producto.";
+            }
+            else
+            {
+                precioVigente = precioResult.Data.Precio;
+            }
+        }
+        finally
+        {
+            cargandoPrecio = false;
+        }
+
+        if (precioError is not null)
+        {
+            error = precioError;
+            return;
+        }
+
+        var precio = precioVigente ?? 0;
 
         if (existente is not null)
         {
@@ -326,6 +368,7 @@ else
         }
 
         productoSeleccionadoId = 0;
+        precioVigente = null;
         cantidad = 1;
     }
 
@@ -334,15 +377,40 @@ else
         lineas.Remove(linea);
     }
 
-    private decimal CalcularPrecio(ProductoStock producto)
+    private async Task OnProductoSeleccionado(ChangeEventArgs e)
     {
-        if (EsEntrada)
-            return producto.PrecioCosto ?? 0;
+        productoSeleccionadoId = int.TryParse(e.Value?.ToString(), out var id) ? id : 0;
+        await CargarPrecioVigenteAsync();
+    }
 
-        if (EsSalida && model.MotivoSalida == "VENTA")
-            return producto.PrecioVentaMinorista;
+    private async Task RefrescarPrecio()
+    {
+        await CargarPrecioVigenteAsync();
+    }
 
-        return producto.PrecioCosto ?? producto.PrecioVentaMinorista;
+    private async Task CargarPrecioVigenteAsync()
+    {
+        if (productoSeleccionadoId <= 0 || model.AlmacenOrigenId <= 0)
+        {
+            precioVigente = null;
+            return;
+        }
+
+        cargandoPrecio = true;
+        try
+        {
+            var result = await MovimientoService.ObtenerPrecioProductoAsync(
+                productoSeleccionadoId, model.Tipo, model.TipoPrecio, model.MotivoSalida);
+
+            precioVigente = result.Success ? result.Data?.Precio : null;
+
+            if (!result.Success)
+                error = result.Error ?? "No se pudo obtener el precio vigente.";
+        }
+        finally
+        {
+            cargandoPrecio = false;
+        }
     }
 
     private async Task Guardar()
@@ -380,6 +448,7 @@ else
             FechaMovimiento = model.FechaMovimiento,
             Observacion = model.Observacion,
             MotivoSalida = model.MotivoSalida,
+            TipoPrecio = model.TipoPrecio,
             AlmacenOrigenId = model.AlmacenOrigenId,
             AlmacenDestinoId = EsTraslado ? model.AlmacenDestinoId : null,
             Detalles = lineas.Select(l => new InventarioWeb.BlazorApp.Models.MovimientoDetalle

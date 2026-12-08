@@ -13,6 +13,7 @@ public class Movimiento
     public string? Observacion { get; set; }
     public DateTime FechaMovimiento { get; set; } = DateTime.Now;
     public string? MotivoSalida { get; set; }
+    public string TipoPrecio { get; set; } = "MINORISTA";
     public decimal Total { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Seleccione un almacén")]

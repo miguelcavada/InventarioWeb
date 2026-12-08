@@ -96,13 +96,13 @@ else
             else
             {
                 <div class="row g-2 align-items-end">
-                    <div class="col-md-5">
+                    <div class="col-md-4">
                         <label class="form-label small text-muted">Producto</label>
-                        <select class="form-select" @bind="productoSeleccionadoId">
+                        <select class="form-select" @onchange="OnProductoSeleccionado">
                             <option value="0">-- Seleccione un producto --</option>
                             @foreach (var p in productos)
                             {
-                                <option value="@p.ProductoId">@p.Display</option>
+                                <option value="@p.ProductoId" selected="@(p.ProductoId == productoSeleccionadoId)">@p.Display</option>
                             }
                         </select>
                     </div>
@@ -114,9 +114,13 @@ else
                         <label class="form-label small text-muted">Stock</label>
                         <input class="form-control bg-white" readonly value="@StockInfo" />
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
+                        <label class="form-label small text-muted">Precio vigente</label>
+                        <input class="form-control" readonly value="@(cargandoPrecio ? "..." : PrecioSugerido.ToString("N2"))" />
+                    </div>
+                    <div class="col-md-2">
                         <button type="button" class="btn btn-success w-100" @onclick="AgregarLinea">
-                            <i class="bi bi-plus-lg"></i> Agregar producto
+                            <i class="bi bi-plus-lg"></i> Agregar
                         </button>
                     </div>
                 </div>
@@ -183,12 +187,15 @@ else
     private List<ProductoStock> productos = new();
     private List<Linea> lineas = new();
     private int productoSeleccionadoId;
+    private decimal? precioVigente;
+    private bool cargandoPrecio;
     private int cantidad = 1;
     private bool loading = true;
     private bool guardando;
     private string? error;
 
     private decimal Total => lineas.Sum(l => l.Subtotal);
+    private decimal PrecioSugerido => precioVigente ?? 0;
     private ProductoStock? ProductoActual => productos.FirstOrDefault(p => p.ProductoId == productoSeleccionadoId);
     private string StockInfo => ProductoActual is null
         ? string.Empty
@@ -212,6 +219,7 @@ else
         lineas.Clear();
         productos = new();
         productoSeleccionadoId = 0;
+        precioVigente = null;
         error = null;
 
         if (model.AlmacenOrigenId <= 0)
@@ -224,7 +232,7 @@ else
             error = result.Error ?? "No se pudieron cargar los productos del almacén.";
     }
 
-    private void AgregarLinea()
+    private async Task AgregarLinea()
     {
         error = null;
 
@@ -250,9 +258,40 @@ else
             return;
         }
 
+        // Se consulta el precio al agregar la línea para reflejar cualquier
+        // cambio de precio ocurrido mientras el formulario estaba abierto.
+        cargandoPrecio = true;
+        string? precioError = null;
+        try
+        {
+            var precioResult = await ConsignacionService.ObtenerPrecioProductoAsync(producto.ProductoId);
+
+            if (!precioResult.Success || precioResult.Data is null || precioResult.Data.Precio <= 0)
+            {
+                precioError = precioResult.Error ?? "No se pudo obtener el precio vigente del producto.";
+            }
+            else
+            {
+                precioVigente = precioResult.Data.Precio;
+            }
+        }
+        finally
+        {
+            cargandoPrecio = false;
+        }
+
+        if (precioError is not null)
+        {
+            error = precioError;
+            return;
+        }
+
+        var precio = precioVigente ?? 0;
+
         if (existente is not null)
         {
             existente.Cantidad = cantidadTotal;
+            existente.Precio = precio;
         }
         else
         {
@@ -260,12 +299,42 @@ else
             {
                 Producto = producto,
                 Cantidad = cantidad,
-                Precio = producto.PrecioVentaMinorista
+                Precio = precio
             });
         }
 
         productoSeleccionadoId = 0;
+        precioVigente = null;
         cantidad = 1;
+    }
+
+    private async Task OnProductoSeleccionado(ChangeEventArgs e)
+    {
+        productoSeleccionadoId = int.TryParse(e.Value?.ToString(), out var id) ? id : 0;
+        await CargarPrecioVigenteAsync();
+    }
+
+    private async Task CargarPrecioVigenteAsync()
+    {
+        if (productoSeleccionadoId <= 0)
+        {
+            precioVigente = null;
+            return;
+        }
+
+        cargandoPrecio = true;
+        try
+        {
+            var result = await ConsignacionService.ObtenerPrecioProductoAsync(productoSeleccionadoId);
+            precioVigente = result.Success ? result.Data?.Precio : null;
+
+            if (!result.Success)
+                error = result.Error ?? "No se pudo obtener el precio vigente.";
+        }
+        finally
+        {
+            cargandoPrecio = false;
+        }
     }
 
     private void QuitarLinea(Linea linea)

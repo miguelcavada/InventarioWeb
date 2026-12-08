@@ -78,6 +78,18 @@ public class ConsignacionService : IConsignacionService
 
             foreach (var detalle in consignacion.Detalles)
             {
+                var producto = await _unitOfWork.Productos.GetByIdAsync(detalle.ProductoId);
+                if (producto == null)
+                    return Result<ConsignacionDto>.Failure($"Producto ID {detalle.ProductoId} no encontrado");
+
+                var precioVigente = PrecioVigenteResolver.ResolverConsignacion(producto);
+                if (precioVigente <= 0)
+                    return Result<ConsignacionDto>.Failure($"El producto '{producto.Nombre}' no tiene un precio de venta vigente definido");
+
+                // El precio de la consignación se toma del producto actual,
+                // no del valor que envíe el cliente.
+                detalle.PrecioUnitario = precioVigente;
+
                 var stock = await _unitOfWork.StockAlmacenes
                     .GetStockAsync(detalle.ProductoId, consignacion.AlmacenOrigenId);
 

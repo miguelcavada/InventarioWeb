@@ -8,7 +8,7 @@ public interface IMovimientoApiService
     Task<ApiResponse<Movimiento>> GetMovimientoByIdAsync(int id);
     Task<ApiResponse<Movimiento>> CreateMovimientoAsync(Movimiento movimiento);
     Task<ApiResponse<List<ProductoStock>>> GetProductosPorAlmacenAsync(int almacenId);
-    Task<ApiResponse<PrecioProducto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA");
+    Task<ApiResponse<PrecioProducto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA", string? motivo = null);
 }
 
 public class MovimientoApiService : IMovimientoApiService
@@ -40,7 +40,12 @@ public class MovimientoApiService : IMovimientoApiService
     public Task<ApiResponse<List<ProductoStock>>> GetProductosPorAlmacenAsync(int almacenId) =>
         _api.GetAsync<List<ProductoStock>>($"api/movimientos/productos-por-almacen?almacenId={almacenId}");
 
-    public Task<ApiResponse<PrecioProducto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA") =>
-        _api.GetAsync<PrecioProducto>(
-            $"api/movimientos/precio-producto?productoId={productoId}&tipo={Uri.EscapeDataString(tipo)}&tipoPrecio={Uri.EscapeDataString(tipoPrecio)}");
+    public Task<ApiResponse<PrecioProducto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA", string? motivo = null)
+    {
+        var url = $"api/movimientos/precio-producto?productoId={productoId}&tipo={Uri.EscapeDataString(tipo)}&tipoPrecio={Uri.EscapeDataString(tipoPrecio)}";
+        if (!string.IsNullOrWhiteSpace(motivo))
+            url += $"&motivo={Uri.EscapeDataString(motivo)}";
+
+        return _api.GetAsync<PrecioProducto>(url);
+    }
 }

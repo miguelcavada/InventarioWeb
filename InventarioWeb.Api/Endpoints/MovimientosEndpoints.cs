@@ -74,9 +74,10 @@ public static class MovimientosEndpoints
             [FromServices] IMovimientoService service,
             [FromQuery] int productoId,
             [FromQuery] string tipo,
-            [FromQuery] string tipoPrecio = "MINORISTA") =>
+            [FromQuery] string tipoPrecio = "MINORISTA",
+            [FromQuery] string? motivo = null) =>
         {
-            var result = await service.ObtenerPrecioProductoAsync(productoId, tipo, tipoPrecio);
+            var result = await service.ObtenerPrecioProductoAsync(productoId, tipo, tipoPrecio, motivo);
             return result.IsSuccess
                 ? Results.Ok(new { success = true, data = result.Data })
                 : Results.BadRequest(new { success = false, error = result.ErrorMessage });

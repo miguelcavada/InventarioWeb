@@ -254,18 +254,43 @@ if ($productId -and $warehouse1Id -and $warehouse2Id) {
     }
     $entryId = if ($entry) { (Get-Data $entry).id } else { $null }
     if ($entryId) { Call-Api -Method Get -Path "/api/movimientos/$entryId" -Token $token | Out-Null }
+    if ($entry) {
+        $precioEntrada = [decimal](Get-Data $entry).detalles[0].precioUnitario
+        Add-Result 'Entrada registra el precio de costo vigente' ($precioEntrada -eq [decimal]6) "precio=$precioEntrada"
+    }
 
-    Call-Api -Method Post -Path '/api/movimientos' -Token $token -Expect 201 -Body @{
+    # El cliente envia un precio obsoleto (5); la API debe guardar el minorista vigente (12)
+    $exit = Call-Api -Method Post -Path '/api/movimientos' -Token $token -Expect 201 -Body @{
         tipo = 'SALIDA'; numeroDocumento = "$script:Prefix-SAL"; fechaMovimiento = (Get-Date).ToString('o')
         almacenOrigenId = $warehouse1Id; motivoSalida = 'VENTA'
-        detalles = @(@{ productoId = $productId; cantidad = 2; precioUnitario = 12 })
-    } | Out-Null
+        detalles = @(@{ productoId = $productId; cantidad = 2; precioUnitario = 5 })
+    }
+    if ($exit) {
+        $precioSalida = [decimal](Get-Data $exit).detalles[0].precioUnitario
+        Add-Result 'Salida de venta registra el minorista vigente' ($precioSalida -eq [decimal]12) "precio=$precioSalida"
+    }
 
-    Call-Api -Method Post -Path '/api/movimientos' -Token $token -Expect 201 -Body @{
+    # Salida con precio mayorista explicito
+    $exitMayorista = Call-Api -Method Post -Path '/api/movimientos' -Token $token -Expect 201 -Body @{
+        tipo = 'SALIDA'; numeroDocumento = "$script:Prefix-SAL-MAY"; fechaMovimiento = (Get-Date).ToString('o')
+        almacenOrigenId = $warehouse1Id; motivoSalida = 'VENTA'; tipoPrecio = 'MAYORISTA'
+        detalles = @(@{ productoId = $productId; cantidad = 1; precioUnitario = 5 })
+    }
+    if ($exitMayorista) {
+        $precioMayorista = [decimal](Get-Data $exitMayorista).detalles[0].precioUnitario
+        Add-Result 'Salida de venta mayorista usa el precio vigente' ($precioMayorista -eq [decimal]10) "precio=$precioMayorista"
+    }
+
+    # El traslado tambien debe ignorar el precio enviado y usar el costo vigente (6)
+    $transfer = Call-Api -Method Post -Path '/api/movimientos' -Token $token -Expect 201 -Body @{
         tipo = 'TRASLADO'; numeroDocumento = "$script:Prefix-TRA"; fechaMovimiento = (Get-Date).ToString('o')
         almacenOrigenId = $warehouse1Id; almacenDestinoId = $warehouse2Id
         detalles = @(@{ productoId = $productId; cantidad = 2; precioUnitario = 5 })
-    } | Out-Null
+    }
+    if ($transfer) {
+        $precioTraslado = [decimal](Get-Data $transfer).detalles[0].precioUnitario
+        Add-Result 'Traslado registra el costo vigente' ($precioTraslado -eq [decimal]6) "precio=$precioTraslado"
+    }
 
     # Una salida mayor al stock disponible debe rechazarse
     Call-Api -Method Post -Path '/api/movimientos' -Token $token -Expect 400 -Body @{
@@ -282,17 +307,24 @@ if ($productId -and $warehouse1Id) {
         fechaEntrega = (Get-Date).ToString('o')
         vendedorNombre = "$script:Prefix Vendedor"
         almacenOrigenId = $warehouse1Id
-        detalles = @(@{ productoId = $productId; cantidadEntregada = 2; precioUnitario = 12 })
+        detalles = @(@{ productoId = $productId; cantidadEntregada = 2; precioUnitario = 5 })
     }
     $consignmentData = if ($consignment) { Get-Data $consignment } else { $null }
     if ($consignmentData) {
         $consignmentId = $consignmentData.id
         $detailId = $consignmentData.detalles[0].id
+        $precioConsignacion = [decimal]$consignmentData.detalles[0].precioUnitario
+        Add-Result 'Consignacion registra el minorista vigente' ($precioConsignacion -eq [decimal]12) "precio=$precioConsignacion"
         Call-Api -Method Get -Path "/api/consignaciones/$consignmentId" -Token $token | Out-Null
         if ($detailId) {
             Call-Api -Method Post -Path '/api/consignaciones/registrar-venta' -Token $token -Body @{
                 consignacionDetalleId = $detailId; cantidadVendida = 1
             } | Out-Null
+            $afterSale = Call-Api -Method Get -Path "/api/consignaciones/$consignmentId" -Token $token
+            if ($afterSale) {
+                $totalVendido = [decimal](Get-Data $afterSale).totalVendidoValor
+                Add-Result 'Venta de consignacion conserva el precio pactado' ($totalVendido -eq [decimal]12) "total=$totalVendido"
+            }
             Call-Api -Method Post -Path '/api/consignaciones/registrar-devolucion' -Token $token -Body @{
                 consignacionDetalleId = $detailId; cantidadDevuelta = 1
             } | Out-Null

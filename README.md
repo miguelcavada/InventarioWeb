@@ -227,6 +227,20 @@ Márgenes de ganancia:
 
 Cada modificación de precios queda registrada en el historial (precios anteriores y nuevos, variación, motivo, fecha y usuario).
 
+### Precio aplicado a los movimientos
+
+El backend resuelve el precio con el valor **vigente** del producto (el activo en la tabla), sin confiar en el que envíe el cliente:
+
+| Movimiento | Precio aplicado |
+|---|---|
+| Entrada | `PrecioCosto` actual; si no existe, `PrecioVentaMinorista` |
+| Salida por venta | `PrecioVentaMinorista` o `PrecioVentaMayorista` actual, según el tipo de precio elegido |
+| Salida por otros motivos | `PrecioCosto` actual; si no existe, `PrecioVentaMinorista` |
+| Traslado | `PrecioCosto` actual; si no existe, `PrecioVentaMinorista` |
+| Consignación | `PrecioVentaMinorista` actual al crear; venta y devolución posteriores conservan el precio pactado |
+
+El formulario consulta el precio al seleccionar el producto y de nuevo al agregar la línea, por lo que refleja cambios hechos mientras la pantalla estaba abierta. El histórico conserva la fecha de cada cambio y el movimiento guarda una instantánea del precio aplicado.
+
 ## 🤝 Flujo de Consignaciones
 
 1. Crear consignación: seleccionar almacén, ingresar vendedor y agregar productos

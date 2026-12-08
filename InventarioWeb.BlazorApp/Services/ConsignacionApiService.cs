@@ -10,6 +10,7 @@ public interface IConsignacionApiService
     Task<ApiResponse<object>> RegistrarVentaAsync(RegistrarVentaRequest request);
     Task<ApiResponse<object>> RegistrarDevolucionAsync(RegistrarDevolucionRequest request);
     Task<ApiResponse<List<ProductoStock>>> GetProductosPorAlmacenAsync(int almacenId);
+    Task<ApiResponse<PrecioProducto>> ObtenerPrecioProductoAsync(int productoId);
 }
 
 public class ConsignacionApiService : IConsignacionApiService
@@ -38,4 +39,7 @@ public class ConsignacionApiService : IConsignacionApiService
 
     public Task<ApiResponse<List<ProductoStock>>> GetProductosPorAlmacenAsync(int almacenId) =>
         _api.GetAsync<List<ProductoStock>>($"api/consignaciones/productos-por-almacen?almacenId={almacenId}");
+
+    public Task<ApiResponse<PrecioProducto>> ObtenerPrecioProductoAsync(int productoId) =>
+        _api.GetAsync<PrecioProducto>($"api/consignaciones/precio-producto?productoId={productoId}");
 }

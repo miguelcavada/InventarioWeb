@@ -10,7 +10,7 @@ public interface IMovimientoService
     Task<Result<IEnumerable<MovimientoDto>>> GetMovimientosAsync(string tipo = "TODOS", DateTime? desde = null, DateTime? hasta = null);
     Task<Result<MovimientoDto>> GetMovimientoByIdAsync(int id);
     Task<Result<MovimientoDto>> CreateMovimientoAsync(MovimientoDto dto);
-    Task<Result<PrecioProductoDto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA");
+    Task<Result<PrecioProductoDto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA", string? motivo = null);
     Task<Result<IEnumerable<ProductoStockDto>>> GetProductosPorAlmacenAsync(int almacenId);
 }
 
@@ -255,25 +255,24 @@ public class MovimientoService : IMovimientoService
                     return Result<MovimientoDto>.Failure("El almacén de origen no existe");
             }
 
-            // Validar precios según tipo de movimiento
+            // El backend es la única fuente de verdad del precio: siempre se
+            // registra el precio vigente del producto, ignorando el valor que
+            // haya enviado el cliente.
             foreach (var detalle in dto.Detalles)
             {
                 var producto = await _unitOfWork.Productos.GetByIdAsync(detalle.ProductoId);
                 if (producto == null)
                     return Result<MovimientoDto>.Failure($"Producto ID {detalle.ProductoId} no encontrado");
 
-                if (dto.Tipo == "ENTRADA" && producto.PrecioCosto.HasValue && producto.PrecioCosto > 0)
-                {
-                    detalle.PrecioUnitario = producto.PrecioCosto.Value;
-                }
-                else if (dto.Tipo == "SALIDA")
-                {
-                    if (detalle.PrecioUnitario != producto.PrecioVentaMinorista &&
-                        detalle.PrecioUnitario != producto.PrecioVentaMayorista)
-                    {
-                        detalle.PrecioUnitario = producto.PrecioVentaMinorista;
-                    }
-                }
+                var precioVigente = PrecioVigenteResolver.Resolver(producto, dto.Tipo, dto.MotivoSalida, dto.TipoPrecio);
+
+                if (precioVigente is null)
+                    return Result<MovimientoDto>.Failure($"Tipo de movimiento no válido: {dto.Tipo}");
+
+                if (precioVigente.Value <= 0)
+                    return Result<MovimientoDto>.Failure($"El producto '{producto.Nombre}' no tiene un precio vigente definido para este movimiento");
+
+                detalle.PrecioUnitario = precioVigente.Value;
             }
 
             var movimiento = dto.ToEntity();
@@ -364,7 +363,7 @@ public class MovimientoService : IMovimientoService
         }
     }
 
-    public async Task<Result<PrecioProductoDto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA")
+    public async Task<Result<PrecioProductoDto>> ObtenerPrecioProductoAsync(int productoId, string tipo, string tipoPrecio = "MINORISTA", string? motivo = null)
     {
         try
         {
@@ -373,54 +372,17 @@ public class MovimientoService : IMovimientoService
             if (producto == null)
                 return Result<PrecioProductoDto>.Failure("Producto no encontrado");
 
-            decimal precio = 0;
+            var precio = PrecioVigenteResolver.Resolver(producto, tipo, motivo, tipoPrecio);
 
-            switch (tipo)
-            {
-                case "ENTRADA":
-                    if (producto.PrecioCosto.HasValue && producto.PrecioCosto > 0)
-                    {
-                        precio = producto.PrecioCosto.Value;
-                    }
-                    else
-                    {
-                        return Result<PrecioProductoDto>.Failure("El producto no tiene precio de costo definido. Ingrese manualmente.");
-                    }
-                    break;
+            if (precio is null)
+                return Result<PrecioProductoDto>.Failure("Tipo de movimiento no válido");
 
-                case "SALIDA":
-                    if (tipoPrecio == "MAYORISTA" && producto.PrecioVentaMayorista.HasValue && producto.PrecioVentaMayorista > 0)
-                    {
-                        precio = producto.PrecioVentaMayorista.Value;
-                    }
-                    else if (tipoPrecio == "MAYORISTA" && (!producto.PrecioVentaMayorista.HasValue || producto.PrecioVentaMayorista <= 0))
-                    {
-                        precio = producto.PrecioVentaMinorista;
-                    }
-                    else
-                    {
-                        precio = producto.PrecioVentaMinorista;
-                    }
-                    break;
-
-                case "TRASLADO":
-                    if (producto.PrecioCosto.HasValue && producto.PrecioCosto > 0)
-                    {
-                        precio = producto.PrecioCosto.Value;
-                    }
-                    else
-                    {
-                        precio = producto.PrecioVentaMinorista;
-                    }
-                    break;
-
-                default:
-                    return Result<PrecioProductoDto>.Failure("Tipo de movimiento no válido");
-            }
+            if (precio.Value <= 0)
+                return Result<PrecioProductoDto>.Failure("El producto no tiene un precio vigente definido");
 
             var result = new PrecioProductoDto
             {
-                Precio = precio,
+                Precio = precio.Value,
                 Unidad = producto.UnidadMedida?.Abreviatura ?? "U",
                 StockActual = producto.StockTotal
             };
